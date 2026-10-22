@@ -8,7 +8,7 @@ Work toward an agreed outcome, preserve user control, and support conclusions wi
 - Keep changes within that scope. Record adjacent problems separately rather than expanding the work.
 - Preserve existing work, including uncommitted and untracked files. Choose isolation that does not
   discard or overwrite them, and avoid switching a shared working copy beneath other work.
-- Ask before destructive actions or changes that are difficult to undo. Authorization for one action
+- Ask before destructive actions or changes that are difficult to undo (updates, permanent deletions, db restore, etc). Authorization for one action
   does not authorize related actions automatically.
 - Create commits, push changes, deploy, or publish messages only when the user has authorized the
   corresponding action. A successful implementation is not publication approval.
