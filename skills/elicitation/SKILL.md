@@ -53,6 +53,18 @@ using the question tool, use one array entry per call.
 When the question genuinely needs open input, explain why a useful set of options
 or recommendation cannot yet be given, then let the user answer freely in prose.
 
+## Visual decisions
+
+When seeing a layout or interaction would help resolve a UI/UX decision, offer the
+[mockup companion](../mockup-companion/SKILL.md). Ask before creation; an explicit
+request for mockups counts as approval. Let the companion own model selection,
+delegated creation, preview verification, and lifecycle management rather than
+duplicating those instructions here.
+
+Pass the current decision, established constraints, and relevant project context.
+Keep the interview in this conversation, use the preview to ask the next meaningful
+question, and carry the user's choice, assumptions, and reference into the synthesis.
+
 ## When you reach shared understanding
 
 1. **Synthesize the plan.** Write a tight, self-contained summary of the plan as
@@ -93,5 +105,6 @@ or recommendation cannot yet be given, then let the user answer freely in prose.
   unless a peer surfaces something that genuinely changes their mind.
 - Where the peers disagree with each other, put that disagreement to the user
   rather than picking a side yourself.
-- Read-only throughout: the interview and the peer pass never edit the tree. Use a
-  separate implementation step for that.
+- The interview and peer pass are read-only except for user-approved mockup companion
+  work in its isolated preview workspace and management of its preview process. The
+  product checkout remains untouched; product implementation is a separate step.
