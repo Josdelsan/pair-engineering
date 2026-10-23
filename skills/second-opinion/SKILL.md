@@ -1,6 +1,6 @@
 ---
 name: second-opinion
-description: "Obtains one focused outside perspective on a decision with meaningful trade-offs. Use when another viewpoint could expose a weak assumption or when the user requests one. Supports a single provider and distinguishes independent review from self-review."
+description: "Obtains one focused outside perspective on a decision with meaningful trade-offs. Use when another viewpoint could expose a weak assumption or when the user requests one. Discovers available reviewers, prioritizes reasoning capability, and prefers different models and vendors among comparably capable options. Distinguishes independent review from self-review."
 ---
 
 # Second opinion
@@ -18,11 +18,28 @@ artifact scope and evidence requirements; an informal opinion is not a substitut
 
 ## Select the review context
 
-- Follow the user's reviewer preferences and the capabilities actually available.
-- Prefer a fresh context that did not participate in producing the work. A different model or provider
-  can add diversity, but is not required; a fresh session with the same provider is still useful.
+- Follow explicit user reviewer preferences. Otherwise, inspect the host's available tools for
+  reviewer discovery: named agents and provider/model listings where exposed.
+  Establish the authoring model and vendor when known. Do not assume a reviewer is available merely
+  because it is named in this skill or a previous session.
+- Prioritize reasoning capability. Use current tool metadata, agent configuration, or verified model
+  documentation to identify the most advanced, capable reasoning models available for this task.
+  Do not infer capability solely from a model's name or release date; disclose uncertainty when the
+  available evidence is incomplete.
+- Among comparably capable candidates, prefer a different model and model vendor from the author.
+  For multiple reviews, also prefer diversity between reviewers. Provider endpoints do not establish
+  vendor diversity: two providers serving the same model are still the same model and vendor.
+- Capability takes precedence over diversity. A same-vendor reviewer is acceptable, and a fresh
+  context with the authoring model is preferable to a less capable same-vendor alternative chosen
+  merely for a different model name. Do not choose a materially weaker model just to add a vendor.
+- Always use a fresh review context that did not participate in producing the work. When selecting
+  multiple reviewers, select them together before dispatch so each choice accounts for the others;
+  give them the same neutral brief without sharing their responses with one another.
+  For example, when Sol authored the work, prefer Astra and DeepSeek if discovery confirms they are
+  available, top-capability choices that provide model/vendor diversity; these are not fixed pins.
 - Record the reviewer/model when the host exposes it. If identity or context isolation cannot be
-  established, disclose that limitation rather than asserting independence.
+  established, disclose that limitation rather than asserting independence. Briefly explain the
+  selection, including any capability trade-off or same-model/vendor fallback.
 - If no separate reviewer is available, return an inline brief the user can take to another session.
   A self-critique may be useful in the meantime, but label it as such and never attribute it to a peer.
 
