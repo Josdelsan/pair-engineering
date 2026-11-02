@@ -38,3 +38,22 @@ Tests should demonstrate required observable behavior and detect meaningful regr
   renders, a host loads configuration, or a deployment behaves correctly.
 - Report unavailable checks and their consequences explicitly. Distinguish passing tests from aspects
   that still need visual, integration, or human acceptance.
+
+## Isolate state per working tree
+
+A working tree owns its database. Two trees that share one collide on the first run that rebuilds
+the schema, and the failure looks like a broken test rather than a shared resource.
+
+- Derive the database name from the tree with the project's own tooling, so it is reproducible and
+  never invented ad hoc. The same tree gets the same name every time.
+- Build it from the project's migrated template when one exists; otherwise migrate it once. Reset it
+  before a full run instead of recreating it — a schema reset is cheaper than provisioning.
+- Tear it down when the tree goes. A database left behind is what makes the next run guess.
+- Never let two concurrent runs share a test database. Refuse loudly instead of proceeding: a
+  collision must fail as a collision.
+- Prefer another database on the existing server over another server. Reach for a container only when
+  the test needs what the shared server cannot give it — superuser, connection limits, an extension.
+- The development database is not a test database and is never copied into one.
+
+The lifecycle belongs to the harness, not to the agent's memory: provisioning on setup, reset before
+a full run, teardown with the tree.
