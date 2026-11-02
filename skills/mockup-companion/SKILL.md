@@ -29,9 +29,12 @@ it does not interview the user or make product decisions.
 
 ## Work in the project's own worktree
 
-- Branch `mockup/<topic>` from the HEAD of the branch in progress. Port 52xx with `--strictPort`
-  (check the port is free first). Never the project's dev port (5173) and never the shared dev DB;
-  if writes are needed, use the project's per-agent DB (`pp-agent-db up`).
+- Branch `mockup/<topic>` from the HEAD of the branch in progress.
+- Serve it on a port the project does not use for development, checked free immediately before launch
+  and bound strictly, so a collision fails instead of silently taking another port. Never borrow the
+  user's own development port or server.
+- If the mockup needs writes, use the database the project's tooling gives this working tree; never
+  the shared development database.
 - Real components, tokens, layouts and theme from `src/`. No copies, no re-derived CSS, no second
   stack. If the mockup imports a component that exists in `src/`, implementation is a move, not a
   rewrite.

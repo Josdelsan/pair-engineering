@@ -69,16 +69,16 @@ Use these three words only; no synonyms, so the worker cannot reinterpret them.
 
 ## Ports
 
-- Never the project's dev port (5173 in this workspace) — it belongs to the user's own session.
-- Pick a free port in 5200-5299, verify it is free right before launch, and pass `--strictPort` so a
-  collision fails loudly instead of silently picking another port.
-- Historically used and to be treated as taken: 5192, 5193, 5201, 8021.
-- One port per mockup; two mockups in parallel must not share one.
+- Never the project's development port — it belongs to the user's own running session.
+- Ask the project how it chooses a preview port: a script, a config entry, a documented range. With
+  none, pick a fixed port the project does not already use, verify it is free immediately before
+  launch, and bind strictly so a collision fails loudly instead of silently taking another port.
+- One port per mockup; two mockups running in parallel never share one.
 
 ## Databases
 
-If the mockup needs writes, use the per-worktree DB (`pp-agent-db up`, then `source
-~/.paseo/agent-db/<slug>.env`), never the shared dev DB on 5432. Read-only mockups need none.
+If the mockup needs writes, use the database the project's tooling provides for this working tree,
+never the shared development database. Read-only mockups need none.
 
 ## Closing checklist
 
