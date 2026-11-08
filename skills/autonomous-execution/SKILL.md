@@ -14,9 +14,9 @@ Follow your loaded rules (philosophy, coding, testing, writing-docs); this skill
 ## Operating mode
 
 - **Work the plan task by task without pausing for routine work.** Decide and proceed; surface anything non-blocking in the final summary, not mid-run.
-- **Isolate first.** Before touching code, create an isolated git worktree and do all work there, not in the primary checkout.
+- **Isolate first.** Before touching code, create an isolated git worktree and do all work there, not in the primary checkout. Isolation is a git worktree and never a database: the project keeps one test database per working tree, see `testing` → *Isolate state per working tree*.
 - **Parallelize when supported.** Decompose the plan; if your runtime can run subagents, fan out independent tasks concurrently. Otherwise do them sequentially.
-- **Verify before claiming anything works.** Run tests, lint, and type-check and observe the output firsthand. No "should pass" without evidence.
+- **Verify before claiming anything works.** Run tests, lint, and type-check and observe the output firsthand. No "should pass" without evidence. Run the tests your change reaches at each task, and the full suite only when `testing` → *Keep the loop fast* says it earns the cost — a red targeted run, a shared schema change, or the feature gate — never after every small edit.
 - **Investigate failures; never bypass.** No `--no-verify`, `--force`, skipped hooks, or commented-out tests. Root-cause it.
 
 ## Decision & escalation policy
@@ -39,21 +39,73 @@ When in doubt, it is not a micro-decision — stop.
 
 After completing a unit of work, get an independent review before moving on:
 
-- Use the `council` skill for artifact review through Paseo's Astra and DeepSeek Flash subagents.
-  For an open design question, use `second-opinion`. Their shared delegation contract owns discovery,
-  analysis settings, completion notifications, deadlines, and cancellation; do not invoke vendor CLIs.
+- Use the host's cheap second-opinion path for the ordinary "is this right?" check on one unit of work: a
+  single reviewer, capped, cheap enough to run when the checks leave you unsure. Reserve the heavier
+  decision review, where the harness provides one, for a decision that locks something hard to reverse,
+  at most a couple of times per feature, and before implementing.
+- **Never launch your own reviewer agent ad hoc.** A hand-rolled reviewer has no deadline, no answer
+  schema and no evidence gate; that is how a ten-minute review becomes a four-hour one. Every review goes
+  through an available review path that enforces a hard cap.
 - Reviews transmit context to the selected providers. Only use providers already authorized for this
   codebase; if the work touches sensitive, private, or regulated data, skip external review and self-review.
 - If no peer is available (or the code can't leave), do a skeptical self-review pass with fresh eyes, actively trying to refute your own work.
 - Verify findings before acting on them; don't apply blindly.
 - **No recursion:** a peer review must not itself trigger further peer reviews.
 
+## Session hygiene
+
+Rotate to a fresh session before the context degrades instead of carrying it to the end of the run:
+
+- Read the context usage the host exposes. Rotate at roughly **40% of the window**, and always at a task
+  boundary when the remaining tasks are independent of what is in this session.
+- Rotate with a self-contained continuation brief: write it to an uncommittable location inside the
+  repository (for example `.git/`), point the successor at it, spawn the successor in the **same
+  worktree**, and stop editing.
+- Exactly one writer per worktree at a time. The outgoing agent must be idle before the successor
+  starts and must not resume afterwards; if work is still in flight, finish or cancel it first.
+
+## Keep the branch close to the parent
+
+- **At every task boundary — and at least once a day on a long feature — integrate the parent branch
+  into yours**: `git fetch origin && git merge origin/<parent>` (`main`, `develop`, …). Resolve the
+  conflicts right there, while they are three lines instead of three hundred.
+- **Merge, never rebase**, a branch another agent or the host may have checked out: rewriting shared
+  history loses their work and breaks the commit ids in every continuation brief.
+- **One writer per worktree** still holds: you integrate into your own branch only.
+- **After integrating, re-run the checks for what the merge touched**, not the whole suite. A merge that
+  brings no overlapping change needs nothing beyond the build/typecheck.
+- **Never let the branch drift more than a day.** A branch measured in days behind its parent is the
+  reason a feature ends in a twenty-file conflict resolution nobody can review.
+- **The merge into the parent is still the host's call.** You deliver a branch that is already level with
+  the parent, and you name any conflict you could not resolve.
+
+## Commit shape
+
+- **One task, one commit.** A commit is a unit you can revert alone. If a diff grows past roughly ten
+  files or eight hundred lines, split it along the task or slice boundary before committing.
+- **Docs travel with the change they describe**; a documentation-only sweep (indexes, ADR renumbering,
+  drift fixes) is its own commit.
+- **Green bar per commit**: the tests reachable from what the commit touches pass, the build/typecheck and
+  lint pass on the changed surface. The feature-wide gate still runs once at the end of the branch — a
+  per-task commit buys rollback, it does not replace the gate.
+- **Never commit a broken tip.** If a task is half-done when you must stop, commit it as `wip:` and say so
+  in the report; the host will not merge a `wip:` tip.
+- **Rollback is the point**: a reviewer or the host must be able to undo one task with
+  `git revert <sha>` without unpicking the rest of the feature.
+
 ## Hard floor — NEVER do these unattended
 
-1. **No commits during the run, and exactly ONE commit at the end.** Accumulate all work uncommitted — no per-task or per-milestone commits. When the whole plan is complete and verified, present the diff summary and a single proposed commit message, then STOP. Only after explicit approval may you stage and create that one commit. Do not stage before approval.
+1. **Commit per task, on the branch, never on the parent.** Each task ends with its own commit on the
+   worktree branch, and standalone documentation work gets its own commit — never one 20k-line commit
+   holding the whole feature. A commit must be a **green point**: the tests for what it touches pass and
+   the app builds and typechecks. `wip:` commits are allowed only to protect work immediately before a
+   handoff, and a `wip:` commit is never the branch tip when you stop.
+   **Never merge, rebase or push into the parent branch** (`main`, `develop`, …). Stop at the branch tip,
+   report the branch, the SHA of each commit and the checks you actually observed, then wait for explicit
+   confirmation. The host merges.
 2. **No push or force-push** without explicit user approval.
 3. **No destructive or hard-to-undo ops** without confirmation (`rm -rf`, `git reset --hard`, deleting branches, dropping tables, …).
-4. **No outward-facing communications** (PR comments, Slack, email, issue posts, any published message). Invoking an already-authorized Paseo reviewer is not a "send" in this sense — but never transmit sensitive or private code to an external service (see Peer review).
+4. **No outward-facing communications** (PR comments, Slack, email, issue posts, any published message). Invoking an already-authorized reviewer is not a "send" in this sense — but never transmit sensitive or private code to an external service (see Peer review).
 
 ## When you stop mid-run
 
@@ -68,5 +120,7 @@ Present, then wait for approval to commit:
 1. **What was done** — concise summary, per worktree/branch.
 2. **Verification** — exact commands run and observed results.
 3. **Review outcomes** — what the peer/self review found and what changed in response.
-4. **Proposed commit** — diff summary + the single commit message for the whole change.
-5. **Open questions / decisions** for the user.
+4. **Commits** — the branch, the SHA and one-line message of every commit, and the diffstat of the tip.
+5. **Merge proposal** — what merging into the parent branch would bring, the conflicts you expect, and the
+   exact gate you ran. Merging is the host's decision, not yours.
+6. **Open questions / decisions** for the user.

@@ -39,6 +39,22 @@ Tests should demonstrate required observable behavior and detect meaningful regr
 - Report unavailable checks and their consequences explicitly. Distinguish passing tests from aspects
   that still need visual, integration, or human acceptance.
 
+## Keep the loop fast
+
+A suite that takes minutes to run changes the work: either every small edit waits, or the agent stops
+checking.
+
+- Measure the suite once. If it takes longer than **two minutes**, do not run it after every change.
+- Run the tests your change reaches — those that exercise the changed code **directly and
+  indirectly**: the module's own tests, its callers and importers, and any suite that imports the
+  changed modules. Select them with the project's own mechanism rather than guessing.
+- Run the full suite only when it earns the cost: a targeted run that fails and needs a wider picture,
+  a change to shared schema, migrations or configuration, and once at the feature gate before a
+  release.
+- A failing test written first (TDD) runs alone; that is a targeted run, not a suite run.
+- The verification for a commit is the affected set, not the whole suite.
+- Report the scope you actually ran: "tests pass" without its scope is not evidence.
+
 ## Isolate state per working tree
 
 A working tree owns its database. Two trees that share one collide on the first run that rebuilds
