@@ -39,10 +39,9 @@ When in doubt, it is not a micro-decision — stop.
 
 After completing a unit of work, get an independent review before moving on:
 
-- Use the host's cheap second-opinion path for the ordinary "is this right?" check on one unit of work: a
-  single reviewer, capped, cheap enough to run when the checks leave you unsure. Reserve the heavier
-  decision review, where the harness provides one, for a decision that locks something hard to reverse,
-  at most a couple of times per feature, and before implementing.
+- Use `extra-opinion` for the ordinary "is this right?" check on one unit of work: two independent
+  reviewers, cheap enough to run when the checks leave you unsure. For a decision that locks something
+  hard to reverse there is no special skill — ask `extra-opinion` for it before implementing.
 - **Never launch your own reviewer agent ad hoc.** A hand-rolled reviewer has no deadline, no answer
   schema and no evidence gate; that is how a ten-minute review becomes a four-hour one. Every review goes
   through an available review path that enforces a hard cap.
