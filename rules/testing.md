@@ -55,6 +55,18 @@ checking.
 - The verification for a commit is the affected set, not the whole suite.
 - Report the scope you actually ran: "tests pass" without its scope is not evidence.
 
+## When not to write a test
+
+| Situation | Default |
+|---|---|
+| Trivial getter/setter or one-liner with no logic | Don't test |
+| Framework boilerplate or generated code | Don't test |
+| Pure wiring or glue with no branches or conditions | Don't test |
+| Exploratory script or scaffolding | Don't test |
+| Behavior described in a spec, issue, or contract | Test |
+| Bug fix | Test — failing first |
+| Edge case discovered during implementation or review | Test |
+
 ## Isolate state per working tree
 
 A working tree owns its database. Two trees that share one collide on the first run that rebuilds
