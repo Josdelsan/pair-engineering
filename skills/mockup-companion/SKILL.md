@@ -69,6 +69,19 @@ it does not interview the user or make product decisions.
 - Never reimplement a project component inside the mockup.
 - The worker implements directly and does not delegate further.
 
+## Finish the slice
+
+The winner is a branch, not a finished feature. Before calling it done:
+
+- **The states the decision did not cover**: loading, empty, error, responsive, keyboard and
+  accessibility. A comparison only builds what it needed to be compared.
+- **Real contracts**: wire the actual API, session and data. Never invent API behaviour, and never
+  change a package manifest, script or lockfile to make a check pass.
+- **Acceptance**: the project's checks for what the slice touches, plus a visual observation when
+  someone can actually see it. Say what was not verified instead of implying it was.
+- **Outcome**: close with `COMPLETE`, `UNVERIFIED` or `BLOCKED`.
+- **Worker failure**: an empty result is not completion. Keep the partial work and report it.
+
 ## Close
 
 1. Write the manifest to `.git/mockups/<topic>/` (`decision.md` + `mockup-manifest.json`): base
