@@ -86,12 +86,12 @@ user's choice, assumptions, and reference into the synthesis.
 2. **Get independent review proportional to interview length.** Count substantive
    interview questions answered before the first review. Exclude routine
    confirmations and questions arising from reviewer feedback.
-   - **Five or fewer:** request one independent review through `second-opinion`.
-   - **Six or more:** request two independent reviews of the same synthesized plan
-     in separate contexts, using `second-opinion` for each.
-   Follow `second-opinion` for reviewer selection and availability rather than
-   hard-coding models or providers. For two reviews, coordinate selection before
-   dispatch to prioritize capability and diversity across both reviewers.
+   - **Five or fewer:** request one review through `extra-opinion`.
+   - **Six or more:** request two reviews of the same synthesized plan, in separate
+     contexts, using `extra-opinion` for both.
+   `extra-opinion` owns reviewer selection and availability; do not hard-code models or
+   providers here. For two reviews, choose both reviewers together so each choice accounts
+   for the other, and prefer different providers.
    Ask each reviewer to critique the plan and propose revisions — risks, missed
    cases, weak assumptions, better alternatives.
 3. **Revisit substantive objections.** Consider every substantive objection; with
