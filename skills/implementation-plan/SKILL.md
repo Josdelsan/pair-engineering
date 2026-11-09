@@ -130,24 +130,25 @@ the block. Follow each block with one line saying when to choose it. Choose only
 prompts:
 
 ````text
-Take an extra opinion on "<absolute-plan-path>".
+/extra-opinion "<absolute-plan-path>"
 ````
 
-**Extra opinion** — for a plan needing an adversarial read, especially irreversible work or changes
+**Extra opinion** — a plan needing an adversarial read, especially irreversible work or changes
 involving authentication, authorization, cryptography, secrets, money or concurrency.
 
 ````text
-Run the autonomous-execution workflow on "<absolute-plan-path>" unattended.
+/autonomous-execution "<absolute-plan-path>"
 ````
 
-**Autonomous execution** — when the user wants unattended execution under that workflow's
-permissions and escalation rules.
+**Autonomous execution** — unattended execution under that workflow's permissions and escalation rules.
 
 ````text
-Hand this plan to a fresh session as its brief: "<absolute-plan-path>".
+Implement the plan at "<absolute-plan-path>" task by task: one commit per task, integrate the parent
+branch at each boundary, and report the checks you actually ran.
 ````
 
-**Handoff** — to prepare a separate-session brief.
+**Implementation** — paste it here or in a fresh session; the plan is self-contained either way.
+
 
 Offering these actions does not invoke them. Stop after delivering the plan.
 

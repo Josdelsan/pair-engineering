@@ -108,7 +108,7 @@ user's choice, assumptions, and reference into the synthesis.
    ```
    When the next agent will not share this session, offer:
    ```text
-   Hand off the design we just agreed to a fresh agent with the handoff workflow.
+   Start a new session on the design we just agreed to with `/new-session-prompt`.
    ```
 
 ## Constraints
