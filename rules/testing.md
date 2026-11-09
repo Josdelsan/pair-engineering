@@ -26,6 +26,9 @@ Tests should demonstrate required observable behavior and detect meaningful regr
 
 ## Protect the signal
 
+- **Reach for the cheapest evidence that can falsify the claim.** Build or test output, a log line, a
+  `curl`, a query — in that order. A browser is for rendering and interaction: a screenshot proves
+  neither an API contract nor a passing test, and a green build proves nothing about layout.
 - Do not weaken assertions, skip failing checks, or replace expected output merely to obtain a pass.
   When a contract intentionally changes, explain the changed expectation and preserve unaffected coverage.
 - Review snapshot or golden-file changes against the intended behavior before accepting them.
