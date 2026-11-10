@@ -9,8 +9,9 @@ Interview the user until you reach a shared understanding. Focus on decisions th
 materially affect scope, feasibility, or would be expensive in time or resources to
 reverse. Resolve prerequisite decisions before dependent ones.
 
-For broad or abstract requests, establish the overall direction and boundaries
-first. Avoid expanding every branch into detailed requirements.
+For broad or abstract requests, establish direction, then agree the smallest useful delivery and its
+acceptance criteria. Separate later increments as deferred scope; detail only the current increment,
+not every branch of the roadmap. Several tasks in one long run are not separate deliveries.
 
 When a remaining detail is inexpensive to reverse and does not block a consequential
 decision, state a reasonable working assumption and leave it for implementation
@@ -81,7 +82,7 @@ user's choice, assumptions, and reference into the synthesis.
 ## When you reach shared understanding
 
 1. **Synthesize the plan.** Write a tight, self-contained summary of the plan as
-   refined through the interview — the decisions made and the reasoning. This is the artifact
+   refined through the interview — the current increment, exclusions, deferred work and reasoning. This is the artifact
    the peers review, so it must stand on its own without this conversation.
 2. **Get independent review proportional to interview length.** Count substantive
    interview questions answered before the first review. Exclude routine
