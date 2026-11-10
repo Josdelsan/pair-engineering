@@ -5,7 +5,8 @@ description: "Writes a self-contained implementation plan from an agreed design,
 
 # Implementation plan
 
-Write one private plan that another agent can execute without access to this conversation, then return its location and stop.
+Write one private plan for the agreed delivery increment, executable without this conversation;
+return its location and stop. A broad roadmap is not one execution plan.
 
 ## Establish the design and baseline
 
@@ -45,11 +46,16 @@ source, tests, task boards, knowledge records, or repository configuration while
 
 ## Define the work before ordering it
 
-List each file the implementation will create, modify or remove, with its responsibility. Choose
+If the design spans independently useful deliveries, propose the smallest coherent first increment
+and agree its scope before detailed planning. Record later increments as deferred, not executable tasks
+in the same run. Each plan needs its own acceptance criteria and stopping point; splitting one giant
+feature into many tasks or commits does not bound the delivery.
+
+List each file this increment will create, modify or remove, with its responsibility. Choose
 boundaries that follow the existing project; do not turn planning into an unrelated reorganization.
 Include tests and documentation in this map, and distinguish files to inspect from files to change.
 
-Group the work into reviewable outcomes. Each task must deliver a behavior or artifact that can be
+Within the increment, group work into reviewable outcomes. Each task must deliver a behavior or artifact that can be
 checked independently. Include supporting configuration and documentation with the outcome they enable;
 avoid standalone scaffolding steps whose correctness depends entirely on unspecified later work.
 
@@ -94,23 +100,24 @@ No task may stage, commit, push, publish, or bypass a failing gate as part of it
 
 ## Assemble the plan
 
-Begin with the feature title, a one-sentence goal, the proposed architecture, the actual technology
+Begin with the increment title, a one-sentence goal and stopping point, the proposed architecture, the actual technology
 choices, the absolute execution repository and the absolute plan path. Label the plan as a private
 execution guide that is not to be committed.
 
 Use these sections:
 
-1. **Design:** the agreed behavior, important reasoning, exclusions and constraints, inlined so the
-   document stands alone. Do not replace the design with a link to this session or another brief.
+1. **Design:** this increment's agreed behavior, reasoning, exclusions, constraints and deferred work,
+   inlined so the document stands alone. Deferred work is not permission to implement later increments.
+   Do not replace the design with a link to this session or another brief.
 2. **Repository baseline:** the relevant starting state and any prerequisite for preserving existing work.
 3. **Global constraints:** exact supported versions, dependency restrictions, naming and platform rules
    established by the design or repository. These apply to every task.
 4. **File map:** the responsibility and planned treatment of each affected file.
 5. **Tasks:** the ordered, individually checkable outcomes and interfaces described above.
-6. **Validation and smoke test:** exact whole-feature acceptance commands, the single full-suite gate,
-   and manual acceptance steps with expected observations. The full suite runs at most twice per
-   feature (see `testing` → *Keep the loop fast*); tasks carry only their own scope. Name external
-   access or human input that can block acceptance.
+6. **Validation and smoke test:** exact acceptance commands for this increment and manual steps with
+   expected observations. Follow `testing` → *Keep the loop fast* for when tests run and whether a full
+   suite is justified; splitting deliveries does not create a full-suite gate after each task or increment.
+   Name external access or human input that can block acceptance.
 
 The final gate must exercise the claimed integration or user-facing behavior, not just its internal
 units. For a visual change, describe the browser/manual observations required. If a gate cannot be
@@ -119,7 +126,8 @@ End with the work uncommitted and awaiting review; authorization to execute is n
 
 ## Review once and return
 
-Before returning the file, check that every design decision is covered, all file/interface names agree,
+Before returning the file, check that every in-scope design decision is covered, deferred work stays
+outside the tasks, all file/interface names agree,
 dependencies are ordered, and the verification steps have concrete outcomes. Remove placeholders and
 accidental implementation or publication steps. Make necessary corrections in this same file.
 Do this review yourself; do not start `extra-opinion`, external reviewers, or a second planning loop.
