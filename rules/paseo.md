@@ -12,10 +12,9 @@
 
 ## Delegate
 
-- `paseo run "<prompt>"` from inside an agent places the new agent in **this** workspace as its
-  subagent. Pass `--provider` and `--model` explicitly; `--workspace <id>` only to place it elsewhere,
-  and never `--new-workspace`.
-- Run it in the background and read it with `paseo logs <id>`; `paseo inspect <id>` gives its state.
+- Start auxiliary sessions in the current workspace. With `paseo run`, pass the provider and model
+  explicitly; use another workspace only when the task explicitly requires an existing one.
+- Run in the background, retain the agent id, and inspect its outcome before reporting success.
 
 ## Enforce a deadline
 
@@ -32,8 +31,12 @@
 
 ## Workspaces
 
-- Work in the workspace you are already in. Never create a workspace, project or worktree of your own:
-  another session, a review or a test belongs inside this one.
+- Stay in the current workspace. Reviews, auxiliary conversations and tests use additional sessions
+  there, not new projects, workspaces or worktrees.
+- Create a project, workspace or worktree only when the user explicitly requests one. Do not run
+  `paseo workspace create`, `paseo project create`, `paseo clone` or pass `--new-workspace` otherwise.
+- Put throwaway files and builds in the host's temporary directory or a scratch directory inside the
+  current worktree. Start test servers on an available port; stop only the processes you started.
 
 ## Browser
 
