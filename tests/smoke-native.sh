@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Optional native catalog smoke check. Requires Codex/OpenCode; no model requests.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+BASE="$(mktemp -d "${TMPDIR:-/tmp}/pair-native.XXXXXX")"
+PID=''
+cleanup() {
+  if [ -n "$PID" ]; then kill "$PID" 2>/dev/null || :; wait "$PID" 2>/dev/null || :; fi
+  rm -rf -- "$BASE"
+}
+trap cleanup EXIT
+export HOME="$BASE/home" CLAUDE_CONFIG_DIR="$BASE/home/.claude" CODEX_HOME="$BASE/home/.codex"
+export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share" XDG_CACHE_HOME="$HOME/.cache" XDG_STATE_HOME="$HOME/.local/state"
+export OPENCODE_TEST_HOME="$HOME" OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_DEFAULT_PLUGINS=true OPENCODE_DISABLE_MODELS_FETCH=true
+unset OPENCODE_CONFIG OPENCODE_CONFIG_DIR OPENCODE_CONFIG_CONTENT
+mkdir -p "$HOME"
+cd "$BASE"
+bash "$ROOT/install.sh" --no-paseo
+opencode debug config > "$BASE/config.json"
+opencode debug skill > "$BASE/skills.json"
+for name in elicitation autonomous-execution implementation-plan new-session-prompt; do
+  count="$(grep -Eo '"'"$name"'"[[:space:]]*:' "$BASE/config.json" | wc -l)"
+  [ "$count" -eq 1 ]
+  printf 'OpenCode command: %s = %s\n' "$name" "$count"
+done
+for name in extra-opinion mockup-companion; do
+  if grep -Eq '"'"$name"'"[[:space:]]*:' "$BASE/config.json"; then exit 1; fi
+done
+for dir in "$ROOT"/skills/*; do
+  name="${dir##*/}"
+  count="$(grep -Eo '"name"[[:space:]]*:[[:space:]]*"'"$name"'"' "$BASE/skills.json" | wc -l)"
+  [ "$count" -eq 1 ]
+  printf 'OpenCode skill: %s = %s\n' "$name" "$count"
+done
+mkfifo "$BASE/in" "$BASE/out"
+exec 3<>"$BASE/in" 4<>"$BASE/out"
+codex app-server < "$BASE/in" > "$BASE/out" 3>&- 4>&- 2> "$BASE/codex.log" &
+PID=$!
+printf '%s\n' '{"id":1,"method":"initialize","params":{"clientInfo":{"name":"pair-bash-smoke","version":"0.1"}}}' '{"method":"initialized","params":{}}' '{"id":2,"method":"skills/list","params":{"cwds":["'"$BASE"'"],"forceReload":true}}' >&3
+found=0
+while IFS= read -r -t 20 line <&4; do
+  if printf '%s' "$line" | grep -Eq '"id"[[:space:]]*:[[:space:]]*2([,}[:space:]])'; then
+    printf '%s\n' "$line" > "$BASE/codex.json"; found=1; break
+  fi
+done
+[ "$found" -eq 1 ] || { cat "$BASE/codex.log"; exit 1; }
+for dir in "$ROOT"/skills/*; do
+  name="${dir##*/}"
+  count="$(grep -Eo '"name"[[:space:]]*:[[:space:]]*"'"$name"'"' "$BASE/codex.json" | wc -l)"
+  [ "$count" -eq 1 ]
+  printf 'Codex skill: %s = %s\n' "$name" "$count"
+done
+printf 'Native catalog checks passed; no model requests made.\n'
