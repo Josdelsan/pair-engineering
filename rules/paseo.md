@@ -2,33 +2,33 @@
 
 Install only where agents can reach the Paseo daemon.
 
-## Models and delegation
+## Workspaces
 
-- Discover providers with `paseo provider ls`, models with `paseo provider models <provider>` or
-  `list_models`. Use only listed providers/models; never hardcode availability.
-- Read context usage through `get_agent_status`: `contextWindowUsedTokens` / `contextWindowMaxTokens`.
-- Start auxiliary sessions in the current workspace; with `paseo run`, specify provider and model.
-  Use another existing workspace only when the task explicitly requires it. Do not invoke vendor CLIs
-  to reach a model.
-- Run in background, retain the agent id and inspect the outcome before reporting success.
-- Use `paseo wait <id> --timeout 600 --json`; stop expired work with `paseo stop <id>`.
-  A completion notification does not enforce the deadline.
-
-## Workspaces and rotation
-
-- Reviews and tests use additional sessions in the current workspace. Create a project, workspace or
-  worktree only on explicit user request; otherwise do not use `paseo workspace create`,
-  `paseo project create`, `paseo clone` or `--new-workspace`.
+- Before accessing another project's code or working across repositories, resolve each target through
+  Paseo's available project/workspace interfaces and pin its `workspaceId` and directory. Do not infer
+  identity from names or treat the active-workspace list as the full project registry. If placement
+  remains missing or ambiguous, discover it read-only or ask before writing.
+- Keep helpers, reviews and tests in the current workspace unless the task explicitly requires another.
+  Create projects, workspaces or worktrees only on explicit user request; never switch branches or
+  checkouts merely to avoid resolving ambiguity.
 - Keep throwaway files/builds in the host's temporary directory or worktree scratch. Use available
   server ports and stop only processes you started.
-- Rotate with `create_agent`: same `workspaceId`, continuation as `initialPrompt`, notifications on.
-  Record the successor id and stop editing. Include the predecessor id in its prompt and require the
-  successor to confirm via `get_agent_status` that the predecessor is idle before writing. If it cannot
-  confirm, it must not write: one writer per worktree.
+
+## Delegation and rotation
+
+- Delegate through Paseo, not vendor CLIs. Follow its native guidance and exposed tool schemas;
+  discover available profiles/providers/models instead of guessing or hardcoding availability.
+- Run delegated work asynchronously with completion notifications. Retain agent IDs, bound work by
+  time or steps, stop expired work and inspect outcomes before reporting success. Notifications do not
+  enforce deadlines.
+- Use reported context usage, not estimates, when deciding whether to rotate.
+- Rotate in the same workspace with a self-contained continuation and the predecessor's ID. Enable
+  completion notifications, record the successor's ID and stop editing. Before writing, the successor
+  must confirm through Paseo status that the predecessor is idle; otherwise it must not write:
+  one writer per worktree.
 
 ## Browser
 
-Use Paseo's injected `browser_*` tools and shared browser profile; do not bootstrap a separate browser.
-Keep the returned `browserId`, refresh snapshots after stale refs, and measure with `browser_evaluate`
-when needed. Report observed results, not merely "looks right". If no browser host is connected, report
-browser checks as unverified rather than app failures.
+Use Paseo's injected browser tools and shared browser profile; do not bootstrap a separate browser.
+Verify with observed measurements, not merely "looks right". If no browser host is connected, mark
+browser checks as unverified, not app failures.
