@@ -74,16 +74,3 @@ Use these three words only; no synonyms, so the worker cannot reinterpret them.
   none, pick a fixed port the project does not already use, verify it is free immediately before
   launch, and bind strictly so a collision fails loudly instead of silently taking another port.
 - One port per mockup; two mockups running in parallel never share one.
-
-## Databases
-
-If the mockup needs writes, use the database the project's tooling provides for this working tree,
-never the shared development database. Read-only mockups need none.
-
-## Closing checklist
-
-- [ ] switcher and losing options removed
-- [ ] branch renamed `feat/…`
-- [ ] manifest written with rounds and user choice
-- [ ] only this preview's process stopped
-- [ ] nothing committed, merged or published without explicit authorization

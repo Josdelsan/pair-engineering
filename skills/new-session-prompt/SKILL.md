@@ -29,7 +29,8 @@ followed by the session id the host exposes (a short slug when it exposes none).
 4. **State** — repository, branch or worktree, what is done, what is half-done, and any uncommitted work the
    receiver must preserve.
 5. **Open questions** — what is not settled, with the options considered.
-6. **Constraints** — the rules the receiver already has, plus anything specific to this topic.
+6. **Constraints** — task-specific limits and exceptions. Omit defaults the receiver already has;
+   inline essential constraints it cannot otherwise access.
 
 Updating means rewriting the sections that changed, not appending a log: the file must still read in one
 pass. A decision without its reason is unusable, and a transcript is not context.

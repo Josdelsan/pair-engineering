@@ -9,7 +9,7 @@ Decide UI visually on the real code: alternatives in the project's own worktree,
 phases, and the winner stays as a branch that can be merged as-is.
 
 Detail (manifest fields, URL shapes, `decision.md` template, ports) lives in
-[reference.md](reference.md). Load it when writing the manifest; do not restate it from memory.
+[reference.md](reference.md). Load it when preparing the preview or writing the manifest.
 
 ## Two entry points, same body
 
@@ -29,12 +29,10 @@ it does not interview the user or make product decisions.
 
 ## Work in the project's own worktree
 
-- Branch `mockup/<topic>` from the HEAD of the branch in progress.
-- Serve it on a port the project does not use for development, checked free immediately before launch
-  and bound strictly, so a collision fails instead of silently taking another port. Never borrow the
-  user's own development port or server.
-- If the mockup needs writes, use the database the project's tooling gives this working tree; never
-  the shared development database.
+- Create or reuse a separate preview worktree and branch `mockup/<topic>` from the HEAD of the branch
+  in progress. Never build in, or switch the branch of, the user's working checkout.
+- Serve it under [reference.md → Ports](reference.md#ports).
+- Read-only mockups need no DB. For writes, include the preview's database setup in the worker brief.
 - Real components, tokens, layouts and theme from `src/`. No copies, no re-derived CSS, no second
   stack. If the mockup imports a component that exists in `src/`, implementation is a move, not a
   rewrite.
@@ -64,9 +62,7 @@ it does not interview the user or make product decisions.
 
 ## Limits
 
-- Never commit, merge or publish; that needs the user's explicit authorization.
-- Never touch the dev port or the shared dev DB.
-- Never reimplement a project component inside the mockup.
+- Keep the private manifest out of commits.
 - The worker implements directly and does not delegate further.
 
 ## Finish the slice
@@ -97,4 +93,4 @@ At most ten lines: decision being illustrated; option links with their differenc
 what you have not looked at; the user's choice and adjustments; manifest path; server state and how
 to restart; blockers with partial artifacts if incomplete.
 
-No code dumps. An empty worker response is not completion.
+No code dumps.

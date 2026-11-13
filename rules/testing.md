@@ -42,6 +42,23 @@
 Skip trivial accessors/logic-free one-liners, framework/generated boilerplate, branchless wiring and
 exploratory scaffolding. Test specified behavior, bug fixes (failing first) and discovered edge cases.
 
+## Local development and test data
+
+- Within an implementation or verification task, create or modify local test databases, apply migrations,
+  seed or update synthetic data, and create or use test application accounts without asking again.
+  This includes accounts with the application roles needed to test authentication and authorization;
+  do not avoid these checks merely because they involve accounts, security behavior or database writes.
+- Reset, drop or recreate the task's own disposable test database or fixtures when needed. This does
+  not authorize wiping development data, another worktree's database or other non-disposable state.
+- Establish the effective target and ownership from project configuration at setup; recheck if the
+  connection changes. A localhost address alone does not prove that data is local or disposable.
+  Ask only if the operation could affect shared, remote, production or real user data, or the target
+  remains ambiguous after discovery.
+- Use project tooling and existing local credentials. Test application accounts do not authorize
+  creating OS accounts, elevating database-server privileges or weakening runtime approval controls.
+- Use synthetic identities and test-only credentials. Keep email, SMS, payments and other external
+  effects on local fakes or existing test integrations; do not contact real recipients or live services.
+
 ## Isolate state per working tree
 
 - Each tree owns its database; concurrent test runs must never share one. Refuse collisions explicitly.
