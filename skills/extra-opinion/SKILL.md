@@ -29,11 +29,17 @@ this session is working from; for code, the diff against the parent branch.
 - Give each the artifact, the question, the constraints that must survive, and the evidence bar: a
   finding without a location and a reason is not a finding.
 - Read-only. A reviewer that edits the tree, or delegates further, is out of contract.
+- Use the host's bounded review path, not ad hoc unbounded reviewers.
+  Set a time or step cap and required finding fields before launch; enforce the cap with host controls
+  rather than claiming a bounded review. Without an enforceable cap, do not launch; report the bounded
+  review path as unavailable so the caller can use its fallback.
+- Only use providers authorized for this codebase. Keep sensitive, private or regulated material out
+  of external reviews; report the limit instead of transmitting it.
 
 ## Choose the models
 
-- Prefer **different providers**; among comparably capable options, the most capable. Two opinions
-  from the same model in the same vendor buy very little.
+- Choose the reviewers together. Prefer **different providers**; among comparably capable options,
+  the most capable. Two opinions from the same model in the same vendor buy very little.
 - Discover what the host can launch at runtime. Never hardcode a model list, and never assume a
   reviewer is available because a name appears in an older session.
 - One reviewer available: run it and say the second opinion is missing. None: hand the user a

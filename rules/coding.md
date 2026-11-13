@@ -15,4 +15,5 @@ Make the smallest coherent change that meets current requirements and fits the p
 - Remove obsolete code, not by commenting it out; check references before removing interfaces.
 - Modify generated artifacts through their source or generator when that is how the project owns them.
 - Update affected callers, tests and documentation together when interfaces change.
-- Use the project's formatter, linter and type checker. Run applicable checks and inspect the diff for unintended changes.
+- Keep the changed surface passing the project's applicable formatting, lint, type and build checks;
+  inspect the diff for unintended changes.

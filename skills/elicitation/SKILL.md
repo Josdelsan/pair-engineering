@@ -46,8 +46,6 @@ answer, and that is not a reason to fall back to prose.
 - **Options are answers you would genuinely act on differently. Never pad to fill
   slots.** If you are inventing an option to reach a count, you have fewer real
   options than you think — use the real number.
-- A fabricated option is worse than no option: it anchors the user toward a choice
-  that was never real. Fewer real options beat more invented ones.
 - Give a recommended answer when the available context supports one, and briefly
   explain why. When presenting options, put the recommendation first and label it
   `… (Recommended)`. `description` gives the consequence of choosing that option,
@@ -71,9 +69,7 @@ restructured table or dialog — looking at it beats describing it. Offer the
 directly by the user; here, inherit the decision and constraints already agreed instead of
 restarting the interview.
 
-Ask before creating it; an explicit request for mockups counts as approval. Let the companion own
-worker selection, the worktree, preview verification and lifecycle management rather than
-duplicating those instructions here.
+Let the companion own authorization, worker selection, isolation and the preview lifecycle.
 
 Pass the current decision, established constraints, and relevant project context. Keep the
 interview in this conversation, use the preview to ask the next meaningful question, and carry the
@@ -90,9 +86,7 @@ user's choice, assumptions, and reference into the synthesis.
    - **Five or fewer:** request one review through `extra-opinion`.
    - **Six or more:** request two reviews of the same synthesized plan, in separate
      contexts, using `extra-opinion` for both.
-   `extra-opinion` owns reviewer selection and availability; do not hard-code models or
-   providers here. For two reviews, choose both reviewers together so each choice accounts
-   for the other, and prefer different providers.
+   `extra-opinion` owns reviewer selection and availability.
    Ask each reviewer to critique the plan and propose revisions — risks, missed
    cases, weak assumptions, better alternatives.
 3. **Revisit substantive objections.** Consider every substantive objection; with
@@ -114,12 +108,9 @@ user's choice, assumptions, and reference into the synthesis.
 
 ## Constraints
 
-- Batch independent questions (2 to 4 per call); keep dependent ones sequential. Never
-  batch a question whose options depend on another answer in the same call.
 - The peer pass is a second opinion, not a takeover — the user's decisions stand
   unless a peer surfaces something that genuinely changes their mind.
 - Where the peers disagree with each other, put that disagreement to the user
   rather than picking a side yourself.
-- The interview and peer pass are read-only except for user-approved mockup companion work,
-  which happens in its own worktree on a `mockup/<topic>` branch — never in the working
-  checkout — plus management of its preview process. Product implementation is a separate step.
+- The interview and peer pass are read-only except for authorized `mockup-companion` work.
+  Product implementation is a separate step.

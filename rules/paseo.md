@@ -8,9 +8,10 @@ Install only where agents can reach the Paseo daemon.
   Paseo's available project/workspace interfaces and pin its `workspaceId` and directory. Do not infer
   identity from names or treat the active-workspace list as the full project registry. If placement
   remains missing or ambiguous, discover it read-only or ask before writing.
-- Keep helpers, reviews and tests in the current workspace unless the task explicitly requires another.
-  Create projects, workspaces or worktrees only on explicit user request; never switch branches or
-  checkouts merely to avoid resolving ambiguity.
+- Keep helpers, reviews and tests in the current workspace unless the task requires isolation or
+  another resolved target. Apply `philosophy`'s isolation authority through Paseo's available interfaces.
+  New projects or unrelated repositories still need explicit authorization; do not create a workspace
+  merely to avoid resolving ambiguity.
 - Keep throwaway files/builds in the host's temporary directory or worktree scratch. Use available
   server ports and stop only processes you started.
 

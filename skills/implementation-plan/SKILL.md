@@ -88,15 +88,15 @@ Verification commands must exist in the repository or be introduced explicitly b
 their working directory and what counts as passing. Include the available lint, type, build or other
 checks relevant to the task; identify absent tooling rather than inventing a command for it.
 
-Every task's verification uses the database that belongs to the execution worktree: name the
-project's own tool or test command that supplies it, and never point a run at another tree's database.
-Two runs that cannot be isolated must serialize rather than share one; the development database is
-never a test database.
+For database-backed checks, name the project tool that supplies the execution worktree's database
+and record serialization if isolation is unavailable.
 
 Describe contracts and decisions, not implementation bodies. Do not fill the plan with source code
 that the executor should write against the actual files. Eliminate unresolved placeholders, vague
 repair instructions, undefined symbols and references such as "do the same as an earlier task".
-No task may stage, commit, push, publish, or bypass a failing gate as part of its completion.
+Keep the private plan out of commits.
+If execution will span more than a day, include parent integration as an explicit plan step and name
+its verification scope.
 
 ## Assemble the plan
 
@@ -115,14 +115,15 @@ Use these sections:
 4. **File map:** the responsibility and planned treatment of each affected file.
 5. **Tasks:** the ordered, individually checkable outcomes and interfaces described above.
 6. **Validation and smoke test:** exact acceptance commands for this increment and manual steps with
-   expected observations. Follow `testing` → *Keep the loop fast* for when tests run and whether a full
-   suite is justified; splitting deliveries does not create a full-suite gate after each task or increment.
+   expected observations. State whether broader suites are warranted and why; keep feature-wide checks
+   here rather than repeating them in every task.
    Name external access or human input that can block acceptance.
 
 The final gate must exercise the claimed integration or user-facing behavior, not just its internal
 units. For a visual change, describe the browser/manual observations required. If a gate cannot be
 performed, the executor reports partial completion and its blocker instead of marking it passed.
-End with the work uncommitted and awaiting review; authorization to execute is not approval to publish.
+The executor's handback names the task commits, observed checks and remaining gaps.
+The planner only writes this plan and stops.
 
 ## Review once and return
 
@@ -148,21 +149,12 @@ involving authentication, authorization, cryptography, secrets, money or concurr
 /autonomous-execution "<absolute-plan-path>"
 ````
 
-**Autonomous execution** — unattended execution under that workflow's permissions and escalation rules.
+**Autonomous execution** — unattended execution of this increment.
 
 ````text
-Implement the plan at "<absolute-plan-path>" task by task: one commit per task, integrate the parent
-branch at each boundary, and report the checks you actually ran.
+Implement the plan at "<absolute-plan-path>" task by task.
 ````
 
 **Implementation** — paste it here or in a fresh session; the plan is self-contained either way.
 
-
 Offering these actions does not invoke them. Stop after delivering the plan.
-
-## Branch cadence
-
-- Commit per task on the feature branch, and integrate the parent branch (`git fetch && git merge
-  origin/<parent>`) at every task boundary — at least once a day on a long feature.
-- Put that integration in the plan as its own step when the branch will live more than a day, with the
-  tier of verification it needs.
