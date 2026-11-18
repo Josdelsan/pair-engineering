@@ -3,14 +3,19 @@
 Load this when writing the manifest, an option URL or the decision record. Nothing here belongs in
 the main conversation unless the user asks.
 
-## Manifest: `.git/mockups/<topic>/mockup-manifest.json`
+## Manifest: `mockups/<topic>/mockup-manifest.json` in the worktree's Git directory
+
+Resolve the directory with `git rev-parse --git-path mockups/<topic>` from the invoking checkout;
+do not assume `.git` is a directory. Use the actual invoking branch for `branch` and `base_branch`
+(the same value); use `null` for both on detached HEAD and record its commit in `base_commit`.
+These fields record context, not instructions to create or rename a branch or worktree.
 
 Fixed fields, no free-form sections:
 
 ```json
 {
   "topic": "upload-outcomes",
-  "branch": "mockup/upload-outcomes",
+  "branch": "feat/uploads",
   "base_branch": "feat/uploads",
   "base_commit": "55f7a44",
   "port": 5210,
