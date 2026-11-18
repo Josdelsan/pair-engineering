@@ -1,12 +1,12 @@
 ---
 name: mockup-companion
-description: "Use when the user asks to see or compare a UI change, or when a layout decision needs to be looked at. Builds real UI alternatives in the project's own worktree, decides visually, and keeps the winning branch mergeable instead of reimplementing a standalone mockup."
+description: "Use when the user asks to see or compare a UI change, or when a layout decision needs to be looked at. Builds real UI alternatives in the invoking branch and worktree, decides visually, and keeps the winning diff instead of reimplementing a standalone mockup."
 ---
 
 # Mockup companion
 
-Decide UI visually on the real code: alternatives in the project's own worktree, tuned in two
-phases, and the winner stays as a branch that can be merged as-is.
+Decide UI visually on the real code: alternatives in the branch and worktree where the skill was
+invoked, tuned in two phases, and the winner stays as the implementation diff in that same checkout.
 
 Detail (manifest fields, URL shapes, `decision.md` template, ports) lives in
 [reference.md](reference.md). Load it when preparing the preview or writing the manifest.
@@ -27,10 +27,15 @@ the worker model (offer real available choices; reuse the session's choice).
 The calling agent owns user questions and the decision. The worker implements and reports unknowns;
 it does not interview the user or make product decisions.
 
-## Work in the project's own worktree
+## Stay in the invoking branch and worktree
 
-- Create or reuse a separate preview worktree and branch `mockup/<topic>` from the HEAD of the branch
-  in progress. Never build in, or switch the branch of, the user's working checkout.
+- Work directly in the branch and worktree where the skill was invoked. Do not create, switch,
+  rename or remove branches or worktrees unless the user explicitly requests it.
+- Record the checkout path, current branch (or detached HEAD), base commit and existing changes
+  before editing. Preserve the user's pre-existing work; never reset, stash or overwrite it to
+  prepare a preview. If the requested edits conflict with it, ask before proceeding.
+- Give the worker that exact checkout path and current branch/HEAD. Delegation must reuse this
+  worktree, not create another workspace checkout or worktree.
 - Serve it under [reference.md → Ports](reference.md#ports).
 - Read-only mockups need no DB. For writes, include the preview's database setup in the worker brief.
 - Real components, tokens, layouts and theme from `src/`. No copies, no re-derived CSS, no second
@@ -67,7 +72,7 @@ it does not interview the user or make product decisions.
 
 ## Finish the slice
 
-The winner is a branch, not a finished feature. Before calling it done:
+The winner is a diff in the invoking checkout, not a finished feature. Before calling it done:
 
 - **The states the decision did not cover**: loading, empty, error, responsive, keyboard and
   accessibility. A comparison only builds what it needed to be compared.
@@ -80,12 +85,15 @@ The winner is a branch, not a finished feature. Before calling it done:
 
 ## Close
 
-1. Write the manifest to `.git/mockups/<topic>/` (`decision.md` + `mockup-manifest.json`): base
-   commit, branch, port, options, scenarios, rounds r1/r2, the user's choice and reason,
-   assumptions, what is not covered, translatable or not.
-2. The winner **stays**: remove the switcher and the losing options, rename the branch to `feat/…`.
-   The remaining diff is the implementation.
-3. Discarded worktrees: `worktree remove`. Stop only this preview's process.
+1. Resolve the private manifest directory with `git rev-parse --git-path mockups/<topic>`
+   (`decision.md` + `mockup-manifest.json`); `.git` may be a file in a linked worktree. Record the
+   base commit, invoking branch/HEAD, port, options, scenarios, rounds r1/r2, the user's choice
+   and reason, assumptions, what is not covered, translatable or not.
+2. The winner **stays in the same branch and worktree**: remove only the switcher and losing
+   alternatives introduced by this mockup. Preserve unrelated and pre-existing changes; do not
+   rename the branch. The remaining mockup diff is the implementation.
+3. If discarded, revert only this mockup's own edits without disturbing pre-existing work.
+   Do not remove the invoking worktree. Stop only this preview's process.
 
 ## Output to the conversation
 
