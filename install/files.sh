@@ -19,17 +19,51 @@ validate_skill() {
   ' "$1"
 }
 
+check_skill() {
+  [[ "$2" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "Invalid skill name: $2"
+  validate_skill "$1/SKILL.md" "$2" || die "Invalid skill metadata: $2"
+}
+
 # Called by each agent's planner. The procedure and resources stay in the checkout.
 plan_skill_links() {
   local path name
   for path in "$ROOT"/skills/*; do
     [ -f "$path/SKILL.md" ] || continue
     name="${path##*/}"
-    [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "Invalid skill name: $name"
-    validate_skill "$path/SKILL.md" "$name" || die "Invalid skill metadata: $name"
+    check_skill "$path" "$name"
     printf 'L\t-\tskills/%s\t%s\n' "$name" "$path" >> "$work/manifest"
   done
   [ "$(wc -l < "$work/manifest")" -gt 1 ] || die 'No canonical skills found.'
+}
+
+# For agents that do not follow symlinked skills: install each skill file as a copy.
+# Skills are flat directories; anything else is refused rather than half-installed.
+plan_skill_copies() {
+  local path name file rel
+  for path in "$ROOT"/skills/*; do
+    [ -f "$path/SKILL.md" ] || continue
+    name="${path##*/}"
+    check_skill "$path" "$name"
+    mkdir -p "$work/skills/$name"
+    for file in "$path"/*; do
+      { [ -f "$file" ] && [ ! -L "$file" ]; } || die "Unsupported skill entry: $file"
+      [[ "${file##*/}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "Invalid skill file name: $file"
+      rel="skills/$name/${file##*/}"
+      cp "$file" "$work/$rel"
+      printf 'F\t%s\t%s\t-\n' "$(cksum < "$work/$rel")" "$rel" >> "$work/manifest"
+    done
+  done
+  [ "$(wc -l < "$work/manifest")" -gt 1 ] || die 'No canonical skills found.'
+}
+
+# Remove the directories a copied skill leaves behind, never the skills directory itself.
+prune_skill_dirs() {
+  local dir="$config/${1%/*}"
+  case "$1" in skills/*/*) ;; *) return 0 ;; esac
+  while [ "$dir" != "$config/skills" ]; do
+    rmdir "$dir" 2>/dev/null || return 0
+    dir="${dir%/*}"
+  done
 }
 
 # A file transaction. The agent supplies its destination and planning function.
@@ -37,7 +71,7 @@ plan_skill_links() {
 manage_agent() (
   local agent="$1" config="$2" instruction_name="$3" planner="$4"
   local state="$config/.pair-engineering" instructions="$config/$instruction_name"
-  local work kind sum rel target path name start finish
+  local work kind sum rel target path name file start finish
   local created=0 separator=0 had_block=0
   case "$ROOT$config" in *$'\n'*|*$'\t'*) die 'Paths containing tabs or newlines are not supported.' ;; esac
   [ ! -L "$state" ] || die "Refusing symlinked state: $state"
@@ -62,6 +96,9 @@ manage_agent() (
     while IFS=$'\t' read -r kind sum rel target; do
       [ "$kind" != '# pair-engineering v1' ] || continue
       case "$rel" in
+        skills/*/*)
+          name="${rel#skills/}"; file="${name#*/}"; name="${name%%/*}"
+          [[ "$file" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "Invalid managed path: $rel" ;;
         skills/*) name="${rel#skills/}" ;;
         commands/*.md) name="${rel#commands/}"; name="${name%.md}" ;;
         *) die "Invalid managed path: $rel" ;;
@@ -81,7 +118,7 @@ manage_agent() (
   if [ "$ACTION" = uninstall ]; then
     write_instructions
     while IFS=$'\t' read -r kind sum rel target; do
-      [ "$kind" = '# pair-engineering v1' ] || rm -f -- "$config/$rel"
+      [ "$kind" = '# pair-engineering v1' ] || { rm -f -- "$config/$rel"; prune_skill_dirs "$rel"; }
     done < "$state/manifest"
     rm -f -- "$state/manifest" "$state/block" "$state/created" "$state/separator"
     rmdir "$state" 2>/dev/null || :
@@ -113,7 +150,7 @@ manage_agent() (
   if [ -f "$state/manifest" ]; then
     while IFS=$'\t' read -r kind sum rel target; do
       [ "$kind" != '# pair-engineering v1' ] || continue
-      grep -Fq $'\t'"$rel"$'\t' "$work/manifest" || rm -f -- "$config/$rel"
+      grep -Fq $'\t'"$rel"$'\t' "$work/manifest" || { rm -f -- "$config/$rel"; prune_skill_dirs "$rel"; }
     done < "$state/manifest"
   fi
   write_instructions

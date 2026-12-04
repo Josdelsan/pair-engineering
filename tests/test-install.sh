@@ -51,7 +51,17 @@ for agent in .claude .codex; do
   done
 done
 [ "$(find "$HOME/.config/opencode/commands" -type f | wc -l)" -eq 4 ] || fail 'unexpected command count'
-pass 'default installs all agents'
+AG="$HOME/.gemini/config"
+for dir in "$REPO"/skills/*; do
+  name="${dir##*/}"
+  [ -d "$AG/skills/$name" ] && [ ! -L "$AG/skills/$name" ] || fail "Antigravity skill $name must be a real directory"
+  for file in "$dir"/*; do
+    [ -f "$AG/skills/$name/${file##*/}" ] && [ ! -L "$AG/skills/$name/${file##*/}" ] || fail "Antigravity file ${file##*/} must be a copy"
+    cmp -s "$file" "$AG/skills/$name/${file##*/}" || fail "Antigravity copy of ${file##*/} differs"
+  done
+done
+grep -Fq '<!-- BEGIN pair-engineering -->' "$AG/AGENTS.md" || fail 'Antigravity rules missing'
+pass 'default installs all agents; Antigravity skills are copies'
 snapshot > "$BASE/before"; run_install --claude --opencode --codex --claude; snapshot > "$BASE/after"
 cmp -s "$BASE/before" "$BASE/after" || fail 'reinstall changed contents or duplicated entries'
 pass 'idempotent reinstall and repeated selectors'
@@ -103,7 +113,26 @@ run_install
 [ -L "$HOME/.codex/skills/elicitation" ] || fail 'missing link not repaired'
 [ ! -L "$HOME/.claude/skills/extra-opinion" ] || fail 'obsolete skill remains'
 [ ! -e "$HOME/.config/opencode/commands/new-session-prompt.md" ] || fail 'obsolete command remains'
+[ ! -e "$HOME/.gemini/config/skills/extra-opinion" ] || fail 'obsolete Antigravity skill directory remains'
 pass 'updates repair missing entries and prune removed capabilities'
+new_case
+run_install --antigravity
+printf '\nNew canonical text\n' >> "$REPO/skills/elicitation/SKILL.md"
+run_install --antigravity
+cmp -s "$REPO/skills/elicitation/SKILL.md" "$HOME/.gemini/config/skills/elicitation/SKILL.md" || fail 'Antigravity copy not refreshed'
+pass 'rerunning refreshes Antigravity skill copies'
+new_case
+mkdir -p "$HOME/.gemini/config/skills/foreign"; printf 'Foreign skill' > "$HOME/.gemini/config/skills/foreign/SKILL.md"
+run_install --antigravity; run_install --antigravity --uninstall
+[ "$(cat "$HOME/.gemini/config/skills/foreign/SKILL.md")" = 'Foreign skill' ] || fail 'foreign skill changed'
+[ "$(find "$HOME/.gemini" -type f | wc -l)" -eq 1 ] || fail 'managed Antigravity files remain'
+[ "$(find "$HOME/.gemini/config/skills" -mindepth 1 -type d | wc -l)" -eq 1 ] || fail 'managed skill directories remain'
+pass 'Antigravity uninstall leaves foreign skills and no empty managed directories'
+new_case
+run_install --antigravity; printf '\nLocal edit\n' >> "$HOME/.gemini/config/skills/mockup-companion/reference.md"
+snapshot > "$BASE/before"; expect_failure --antigravity; expect_failure --antigravity --uninstall; snapshot > "$BASE/after"
+cmp -s "$BASE/before" "$BASE/after" || fail 'edited Antigravity skill changed'
+pass 'edited Antigravity skill files block update and uninstall'
 new_case
 run_install; mv "$REPO" "$BASE/moved checkout"; REPO="$BASE/moved checkout"; run_install
 [ "$(readlink "$HOME/.claude/skills/elicitation")" = "$REPO/skills/elicitation" ] || fail 'checkout not retargeted'
@@ -121,7 +150,7 @@ run_install --no-paseo
 [ -f "$CLAUDE_CONFIG_DIR/CLAUDE.md" ] && [ -f "$CODEX_HOME/AGENTS.md" ] && [ -f "$XDG_CONFIG_HOME/opencode/AGENTS.md" ] || fail 'custom path ignored'
 pass 'flags and custom configuration directories work'
 new_case
-printf 'No frontmatter\n' > "$REPO/skills/elicitation/SKILL.md"; expect_failure --opencode
+printf 'No frontmatter\n' > "$REPO/skills/elicitation/SKILL.md"; expect_failure --opencode; expect_failure --antigravity
 [ "$(find "$HOME" -type f -o -type l | wc -l)" -eq 0 ] || fail 'bad metadata caused writes'
 pass 'bad metadata fails before writes'
 
