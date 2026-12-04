@@ -9,10 +9,11 @@ fi
 for agent in claude codex opencode; do
   grep -Fq 'plan_skill_links' "$ROOT/install/$agent.sh" || fail "$agent does not own its capability plan"
 done
+grep -Fq 'plan_skill_copies' "$ROOT/install/antigravity.sh" || fail 'antigravity does not own its capability plan'
 grep -Fq 'Load the' "$ROOT/install/opencode.sh" || fail 'OpenCode does not own its command rendering'
 for helper in "$ROOT/install/files.sh" "$ROOT/install/rules.sh"; do
   [ -f "$helper" ] || fail "missing shared helper: $helper"
-  if grep -Eq 'CLAUDE_CONFIG_DIR|CODEX_HOME|XDG_CONFIG_HOME|plan_claude|plan_codex|plan_opencode|Load the' "$helper"; then
+  if grep -Eq 'CLAUDE_CONFIG_DIR|CODEX_HOME|XDG_CONFIG_HOME|plan_claude|plan_codex|plan_opencode|plan_antigravity|Load the' "$helper"; then
     fail "shared helper contains agent-specific decisions: $helper"
   fi
 done
