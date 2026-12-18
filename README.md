@@ -1,10 +1,10 @@
 # pair-engineering
 
-Personal rules and skills for Claude Code, Codex, Antigravity CLI and OpenCode 2.
+A personal set of rules and skills for working with Claude Code, Codex, Antigravity CLI and OpenCode 2.
 
-## Install from GitHub Releases
+## Install
 
-Each ZIP includes all four plugins. Download one from the latest release:
+Choose one download. Both include plugins for all four agents.
 
 - [Without Paseo](https://github.com/Josdelsan/pair-engineering/releases/latest/download/pair-engineering-no-paseo.zip) for standalone agents.
 - [With Paseo](https://github.com/Josdelsan/pair-engineering/releases/latest/download/pair-engineering.zip) when the agents can reach the Paseo daemon.
@@ -37,12 +37,3 @@ Without trust the skills can appear while the rules are missing.
 
 **OpenCode 2** users should add the absolute path printed by `echo "$out/opencode"` to the `plugins` array
 in `~/.config/opencode/opencode.json`. Preserve existing entries. Start a fresh session in each agent.
-
-## Local build and releases
-
-From a checkout, set `out="$PWD/.local-plugins"` and run `bash plugins/build.sh "$out"` instead of unzipping.
-Add `--no-paseo` before the path for standalone agents.
-
-Pushes to `main` run tests. Starting at `v0.1.0`, `fix:` and `perf:` bump the patch version and `feat:` bumps the minor.
-Breaking changes bump the minor during 0.x. Documentation, tests and refactors alone skip publication.
-GitHub Actions generates the tag, release notes and both ZIPs from the commits.

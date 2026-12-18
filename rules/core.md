@@ -10,11 +10,11 @@
 - Resolve `skills/` from the plugin root using the supplied instruction or skill path, never from the project working directory.
 - Follow `skills/coding/git.md` for branch and commit work. Unless directed otherwise, commit each coherent task locally on its task branch.
   Stage only its changes, never secrets or private artifacts.
-- Require specific authorization per destructive or hard-to-undo action, push, parent integration, deployment or publication.
+- Require specific authorization for destructive or hard-to-undo actions, push, integration, deployment and publication.
   This includes software updates, branch deletion, hard resets and restoring non-disposable data.
 - Ordinary push excludes force-push. Never rewrite shared history.
-- Load `delivery` before pushes, PRs, remote integration, merged branch cleanup or deployments to determine the authorized steps.
-  If unavailable, stop before remote changes. PR and merge requests alone never authorize deployment approval.
+- Load `delivery` before remote changes or branch cleanup. Stop if unavailable. Unless limited, a request to create or merge
+  a PR authorizes its push, merge, sync and cleanup. Only deployment or full delivery requests authorize deployment approval.
 - Read `skills/verify/local-data.md` before test setup. Confirm the local target and worktree ownership. Ask if risk remains.
 - Implementation and verification authorize this worktree's disposable test data and synthetic application accounts.
   Create or reuse seeded accounts, set, read or reset test-only passwords and sign in yourself without asking again.

@@ -25,9 +25,10 @@ An absent runtime approval prompt is not permission.
 
 ## Review
 
-After completing a unit of work, request `extra-opinion` before moving on; request it before an
-expensive-to-reverse decision as well. That skill owns reviewer selection, bounds, confidentiality
-and evidence. Do not launch ad hoc reviewers. If peers are unavailable or the material cannot leave,
+Apply [review depth](../extra-opinion/SKILL.md#choose-review-depth) before consequential
+decisions and at acceptance. Request independent review when warranted by risk or
+explicitly required. Reuse valid reviews across tasks. Do not launch ad hoc reviewers.
+If peers are unavailable or the material cannot leave,
 perform a skeptical self-review and disclose that it is not independent review.
 
 Do not send outward-facing communications during unattended work. Already-authorized review
@@ -35,8 +36,11 @@ requests are the exception; they still follow `extra-opinion`'s confidentiality 
 
 ## Session hygiene
 
-Use the host's reported context usage. Rotate at roughly **40% of the window**, and at a task boundary
-when remaining tasks are independent of the current context. Finish or cancel in-flight work first.
+Keep context focused and avoid repeated reads and large outputs. Aim to stay below
+roughly 40–50% of the host-reported window when practical. Usage alone never triggers
+rotation. Respect the user's choice to continue or start fresh. During authorized
+unattended work, consider rotation at a natural boundary when it improves reliability.
+Finish or cancel in-flight work first.
 Use [new-session-prompt](../new-session-prompt/SKILL.md) for continuation and the
 writer transition. Rotation never resets the run budget.
 

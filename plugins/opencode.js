@@ -27,7 +27,7 @@ export default Plugin.define({
     })
 
     await ctx.command.transform(editor => {
-      for (const name of ["elicitation", "autonomous-execution", "implementation-plan", "new-session-prompt"]) {
+      for (const name of ["elicitation", "autonomous-execution", "implementation-plan", "new-session-prompt", "verify", "delivery"]) {
         editor.add({
           name,
           description: "Run the " + name + " skill.",

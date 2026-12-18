@@ -13,7 +13,7 @@ STUB
 cat > "$BASE/curl" <<'STUB'
 #!/usr/bin/env bash
 case "$*" in
-  */command) for name in elicitation autonomous-execution implementation-plan new-session-prompt; do
+  */command) for name in elicitation autonomous-execution implementation-plan new-session-prompt verify delivery; do
     echo "{\"name\":\"$name\"}"
   done ;;
   */skill)

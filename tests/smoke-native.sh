@@ -37,9 +37,10 @@ done
 oc_get() { curl -fsS -m 3 -u "opencode:$oc_pw" "$oc_url/api/$1"; }
 cmd_re() { printf '"name"[[:space:]]*:[[:space:]]*"%s"' "$1"; }
 # The two catalogs can finish scanning independently.
+commands=(elicitation autonomous-execution implementation-plan new-session-prompt verify delivery)
 catalogs_ready() {
   local dir name
-  for name in elicitation autonomous-execution implementation-plan new-session-prompt; do
+  for name in "${commands[@]}"; do
     grep -Eq "$(cmd_re "$name")" "$BASE/config.json" || return 1
   done
   for dir in "$ROOT"/skills/*; do
@@ -51,12 +52,12 @@ until oc_get command > "$BASE/config.json" && oc_get skill > "$BASE/skills.json"
   [ "$SECONDS" -lt "$deadline" ] || { echo 'OpenCode catalogs incomplete' >&2; exit 1; }
   sleep 1
 done
-for name in elicitation autonomous-execution implementation-plan new-session-prompt; do
+for name in "${commands[@]}"; do
   count="$(grep -Eo "$(cmd_re "$name")" "$BASE/config.json" | wc -l)"
   [ "$count" -eq 1 ]
   printf 'OpenCode command: %s = %s\n' "$name" "$count"
 done
-for name in extra-opinion mockup-companion; do
+for name in extra-opinion mockup-companion coding writing-docs; do
   if grep -Eq "$(cmd_re "$name")" "$BASE/config.json"; then exit 1; fi
 done
 for dir in "$ROOT"/skills/*; do

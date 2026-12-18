@@ -1,15 +1,34 @@
 name: Release plugins
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 
-concurrency: pair-engineering-release
+concurrency: pair-engineering-${{ github.ref }}
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test plugins
+        run: |
+          bash tests/test-smoke.sh
+          bash tests/test-plugins.sh
+
   release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,11 +36,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Test plugins
-        run: |
-          bash tests/test-smoke.sh
-          bash tests/test-plugins.sh
 
       - uses: actions/setup-node@v6
         with:

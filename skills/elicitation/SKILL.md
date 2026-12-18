@@ -80,12 +80,9 @@ user's choice, assumptions, and reference into the synthesis.
 1. **Synthesize the plan.** Write a tight, self-contained summary of the plan as
    refined through the interview — the current increment, exclusions, deferred work and reasoning. This is the artifact
    the peers review, so it must stand on its own without this conversation.
-2. **Get independent review proportional to interview length.** Count substantive
-   interview questions answered before the first review. Exclude routine
-   confirmations and questions arising from reviewer feedback.
-   Call `extra-opinion` once with the self-contained synthesis and a total of one
-   reviewer for five or fewer questions, two for six or more.
-   `extra-opinion` owns reviewer selection and availability.
+2. **Assess design risk.** Apply [review depth](../extra-opinion/SKILL.md#choose-review-depth)
+   to the synthesis. For independent review, call `extra-opinion` once with the
+   synthesis, including the user's deliberate choices and remaining uncertainty.
    Ask each reviewer to critique the plan and propose revisions — risks, missed
    cases, weak assumptions, better alternatives.
 3. **Revisit substantive objections.** Consider every substantive objection; with

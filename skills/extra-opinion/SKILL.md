@@ -1,12 +1,25 @@
 ---
 name: extra-opinion
-description: Independently review a plan, spec or diff on request, before implementing a plan or spec, or before changes that are expensive to reverse.
+description: Review a plan, spec or diff independently on request, for consequential uncertainty or before high-risk changes.
 ---
 
 # Extra opinion
 
-Use two independent reviewers by default. An explicit count from the user or calling
-workflow is the total for this pass. Nobody edits during review.
+## Choose review depth
+
+Honor explicit reviewer counts and model requests for the whole pass. Otherwise
+choose by impact, uncertainty and reversibility:
+
+- Self-review and verify routine, reversible changes with clear coverage unless
+  independent review was requested or required.
+- Use one independent reviewer for a significant plan, uncertain contract or
+  complex change where a second perspective could affect the decision.
+- Use two independent reviewers before high-impact or hard-to-reverse decisions,
+  including critical architecture, access control, secrets, payments, risky data
+  migrations and critical concurrency.
+
+An explicit independent review request gets at least one reviewer when available.
+Nobody edits during review.
 
 Review one artifact on disk or a self-contained synthesis supplied directly by the
 caller. Never require writing a conversation-only design to disk for review.
@@ -23,13 +36,17 @@ caller. Never require writing a conversation-only design to disk for review.
 
 Identify the artifact by path or include the synthesis and state one question. If the user named neither, review the plan or spec
 this session is working from; for code, the diff against the parent branch.
+Identify the base and head SHAs and any pending changes in scope. Include the
+intended behavior, deliberate contract changes and acceptance criteria in the brief.
 
 ## Independent review
 
 Read [delegation](delegation.md) before launching reviewers.
 
-- Use separate contexts, the same brief, neither seeing the other's answer. No round trips unless a
-  finding needs evidence.
+- Give each reviewer the same initial brief in a separate context. Keep their answers independent.
+- After fixes, reuse each available reviewer with their own findings, decisions and
+  the delta since their review. Reassess affected conclusions when the base, head
+  or pending work changes. Report which revision each opinion covers.
 - Give each the artifact, the question, the constraints that must survive, and the evidence bar: a
   finding without a location and a reason is not a finding.
 - Read-only. A reviewer that edits the tree, or delegates further, is out of contract.
@@ -51,8 +68,7 @@ Read [delegation](delegation.md) before launching reviewers.
 
 ## Report
 
-- Findings per reviewer, attributed, each with severity, location and reason. Keep the two voices
-  apart instead of merging them.
+- Attribute findings to each reviewer with severity, location and reason.
 - Where they disagree, say so and explain it. Never average the disagreement away — it is the most
   useful thing this skill produces.
 - Then your own assessment: which findings you verified, which you would act on, what stays open.

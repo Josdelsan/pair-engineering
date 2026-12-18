@@ -33,7 +33,8 @@ Even a one-line fix reaches acceptance. Batch across edits, tasks and commits.
 - Exercise other claims at their actual boundary. Check authorization with a real request
   as the relevant test identity. For installation, inspect an isolated profile and check
   host discovery separately.
-- Reuse valid evidence at delivery and before push or release. Complete missing checks.
+- Tie checks to the tested commit and any staged, unstaged or untracked inputs.
+  Before delivery, push or release, compare with that state and complete missing checks.
   Changes to relevant code, configuration or environment invalidate affected evidence.
   A non-overlapping merge needs only applicable build and type checks for that merge.
 - Reserve a full suite for wider diagnosis after a targeted failure, shared schema,
@@ -48,5 +49,5 @@ Preserve unaffected coverage.
 
 For each criterion distinguish passed, failed, blocked, unrun and inapplicable. Give
 the evidence and limits, including pending visual, integration or human acceptance.
-Keep simple reports brief. For long work tie commands and results to the tested commit,
-pending changes, configuration and environment so a successor can judge their validity.
+Keep simple reports brief. For long work retain commands, results, tested state and
+environment so a successor can judge their validity.
