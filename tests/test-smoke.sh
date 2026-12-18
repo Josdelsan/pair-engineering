@@ -7,7 +7,6 @@ trap 'rm -rf -- "$BASE"' EXIT
 export PATH="$BASE:$PATH" FIXTURE="$BASE"
 cat > "$BASE/opencode" <<'STUB'
 #!/usr/bin/env bash
-if [ "$1" = --version ]; then echo 2.0; exit; fi
 echo 'server password synthetic-sentinel'
 if [ "$CASE" = delayed ]; then echo 'server listening on http://127.0.0.1:1234'; fi
 STUB
@@ -19,14 +18,15 @@ case "$*" in
   done ;;
   */skill)
     if [ ! -e "$FIXTURE/scanned" ]; then touch "$FIXTURE/scanned"; echo '[]'; exit; fi
-    for dir in "$HOME"/.config/opencode/skills/*; do echo "{\"name\":\"${dir##*/}\"}"; done ;;
+    for dir in "$PWD"/plugins/opencode/skills/*; do echo "{\"name\":\"${dir##*/}\"}"; done ;;
 esac
 STUB
 # The app server returns the entire response on one line.
 cat > "$BASE/codex" <<'STUB'
 #!/usr/bin/env bash
+if [ "$1" = plugin ]; then exit 0; fi
 printf '{"id":2,"skills":[null'
-for dir in "$CODEX_HOME"/skills/*; do printf ',{"name":"%s"}' "${dir##*/}"; done
+for dir in "$PWD"/plugins/codex/skills/*; do printf ',{"name":"pair-engineering:%s"}' "${dir##*/}"; done
 echo ']}'
 STUB
 printf '%s\n' '#!/usr/bin/env bash' '/bin/sleep 0.02' > "$BASE/sleep"

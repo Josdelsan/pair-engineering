@@ -7,7 +7,7 @@
 - Analysis and planning alone authorize neither implementation nor commits.
 - Preserve existing work including untracked files. Never switch a shared checkout under others. Isolate concurrent writers in separate worktrees.
 - Implementation authorizes local task branches and necessary worktree and workspace setup in the resolved project. Reuse suitable isolation.
-- Resolve `skills/` paths beside this installed instruction file, never against the project working directory.
+- Resolve `skills/` from the plugin root using the supplied instruction or skill path, never from the project working directory.
 - Follow `skills/coding/git.md` for branch and commit work. Unless directed otherwise, commit each coherent task locally on its task branch.
   Stage only its changes, never secrets or private artifacts.
 - Require specific authorization per destructive or hard-to-undo action, push, parent integration, deployment or publication.
