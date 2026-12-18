@@ -1,6 +1,6 @@
 ---
 name: new-session-prompt
-description: "Writes and keeps the context file that a fresh session or a subagent needs: this session's decisions and research, in one file updated as the session advances. Use before starting a new session on a topic, or before delegating to a subagent that cannot see this conversation."
+description: Prepare or refresh a private continuation for a new session, rotation or worker that lacks the necessary context.
 ---
 
 # New session prompt
@@ -8,16 +8,24 @@ description: "Writes and keeps the context file that a fresh session or a subage
 One file per session, kept current, plus the prompt that points at it. The receiver is either a fresh
 session starting a topic or a subagent this session orchestrates.
 
+If the session loses its goal or repeats mistakes, propose a continuation and obtain
+agreement before moving. For authorized rotation, stay in the same workspace and
+worktree. Include the predecessor ID, request completion notifications and record the
+successor ID. The predecessor stops editing permanently on launch. Confirm predecessor
+inactivity via host status before writing. Use [delegation](../extra-opinion/delegation.md)
+when launching a successor.
+
 ## The file
 
 `parent-session-<stamp>.md` inside `<repository>/.sessions/`, where `<stamp>` is `YYYYMMDD-HHMMSS`
 followed by the session id the host exposes (a short slug when it exposes none).
 
-- **One file per session, updated in place.** Before writing, look for this session's file: `.sessions/.current`
-  holds the path of the one already created. If it exists, update it and **keep its original stamp**, so a
-  prompt already handed out keeps resolving. Never create a second file for the same session.
-- `.sessions/` is added to `.git/info/exclude`: visible in the editor, untracked in this clone, and no
-  shared `.gitignore` change. No repository: `${TMPDIR:-/tmp}/sessions/`. Never a path git would track.
+- Update this session's file in place, keeping its stamp. Match by session ID or the
+  exact path retained in this session if no ID exists. Never rely on a shared current
+  pointer. Resolve ambiguous ownership before updating. Avoid filename collisions.
+- Resolve the local exclude file with `git rev-parse --git-path info/exclude`.
+  Preserve its contents and exclude `.sessions/` locally. Never change shared
+  `.gitignore` or write a tracked file. Outside Git use `${TMPDIR:-/tmp}/sessions/`.
 
 ## What it holds
 
@@ -27,7 +35,7 @@ followed by the session id the host exposes (a short slug when it exposes none).
 3. **Research** — what was investigated, what was found, what was ruled out, and where the evidence lives:
    paths, links, commands that reproduce it.
 4. **State** — repository, branch or worktree, what is done, what is half-done, and any uncommitted work the
-   receiver must preserve.
+   receiver must preserve. Include current verification evidence and what invalidates it.
 5. **Open questions** — what is not settled, with the options considered.
 6. **Constraints** — task-specific limits and exceptions. Omit defaults the receiver already has;
    inline essential constraints it cannot otherwise access.
@@ -37,14 +45,8 @@ pass. A decision without its reason is unusable, and a transcript is not context
 
 ## For a new session
 
-One line, paste-ready, absolute path, topic and expected result:
-
-```text
-Read "/abs/path/parent-session-20261108-141530-1f40083.md" in full before anything else. It carries the
-decisions and research from the session that started you. Topic: <topic>. <what to produce>.
-```
-
-Conditions go after the block, not inside it.
+Use [handback](../implementation-plan/handback.md). Give one paste-ready line asking
+the receiver to read the absolute file path in full, naming the topic and expected result.
 
 ## For a subagent
 

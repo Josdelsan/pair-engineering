@@ -18,3 +18,13 @@ for helper in "$ROOT/install/files.sh" "$ROOT/install/rules.sh"; do
   fi
 done
 printf 'PASS: root dispatches; agents own their plans; helpers contain no agent-specific decisions.\n'
+
+[ -s "$ROOT/rules/core.md" ] || fail 'portable core missing'
+[ -s "$ROOT/rules/paseo.md" ] || fail 'optional Paseo rules missing'
+for file in "$ROOT"/rules/*.md; do
+  case "${file##*/}" in core.md|paseo.md) ;; *) fail "unexpected permanent rules: $file" ;; esac
+done
+for name in autonomous-execution coding delivery elicitation extra-opinion implementation-plan mockup-companion new-session-prompt verify writing-docs; do
+  [ -s "$ROOT/skills/$name/SKILL.md" ] || fail "missing skill: $name"
+done
+printf 'PASS: portable core, optional Paseo rules and expected skills present.\n'

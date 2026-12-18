@@ -1,6 +1,6 @@
 ---
 name: elicitation
-description: Interviews the user about a plan or design until shared understanding is reached, batching independent questions and keeping dependent ones in sequence, then gets one or two independent reviews of the synthesized plan based on interview length and revisits any substantive objections with the user. Use before building anything whose requirements are vague, underspecified or assumed rather than stated; when a request could reasonably be read two different ways; when a design decision would be expensive to reverse; when about to write a spec or plan from a one-line request; or when the user asks to elicit requirements, stress-test a plan, or says "interview me".
+description: Interview the user on request or when material ambiguity, competing outcomes or costly design decisions remain after investigation.
 ---
 
 # Elicit and break down this plan, then get second opinions
@@ -83,9 +83,8 @@ user's choice, assumptions, and reference into the synthesis.
 2. **Get independent review proportional to interview length.** Count substantive
    interview questions answered before the first review. Exclude routine
    confirmations and questions arising from reviewer feedback.
-   - **Five or fewer:** request one review through `extra-opinion`.
-   - **Six or more:** request two reviews of the same synthesized plan, in separate
-     contexts, using `extra-opinion` for both.
+   Call `extra-opinion` once with the self-contained synthesis and a total of one
+   reviewer for five or fewer questions, two for six or more.
    `extra-opinion` owns reviewer selection and availability.
    Ask each reviewer to critique the plan and propose revisions — risks, missed
    cases, weak assumptions, better alternatives.
@@ -97,14 +96,8 @@ user's choice, assumptions, and reference into the synthesis.
    settled; relay judgement, not a transcript.
 4. **Converge.** Once the objections are resolved or consciously dismissed,
    restate the final plan.
-5. **Hand back the next step** as a paste-ready prompt:
-   ```text
-   /implementation-plan on the design we just agreed.
-   ```
-   When the next agent will not share this session, offer:
-   ```text
-   Start a new session on the design we just agreed to with `/new-session-prompt`.
-   ```
+5. When planning is the user's next action, offer `implementation-plan` following
+   [handback](../implementation-plan/handback.md). Identify a conversational design as such.
 
 ## Constraints
 

@@ -1,6 +1,6 @@
 ---
 name: mockup-companion
-description: "Use when the user asks to see or compare a UI change, or when a layout decision needs to be looked at. Builds real UI alternatives in the invoking branch and worktree, decides visually, and keeps the winning diff instead of reimplementing a standalone mockup."
+description: Compare UI alternatives visually in the invoking checkout when the user requests or accepts a preview.
 ---
 
 # Mockup companion
@@ -24,6 +24,9 @@ Detail (manifest fields, URL shapes, `decision.md` template, ports) lives in
 At most three, one line each, with a recommended default: the decision, the scope (screen, state),
 the worker model (offer real available choices; reuse the session's choice).
 
+Follow [delegation](../extra-opinion/delegation.md). The worker is the sole writer
+until it stops. Confirm that before the caller edits or cleans up.
+
 The calling agent owns user questions and the decision. The worker implements and reports unknowns;
 it does not interview the user or make product decisions.
 
@@ -37,7 +40,7 @@ it does not interview the user or make product decisions.
 - Give the worker that exact checkout path and current branch/HEAD. Delegation must reuse this
   worktree, not create another workspace checkout or worktree.
 - Serve it under [reference.md → Ports](reference.md#ports).
-- Read-only mockups need no DB. For writes, include the preview's database setup in the worker brief.
+- Read-only mockups need no DB. For writes, use [local data](../verify/local-data.md) and include the preview's database setup in the worker brief.
 - Real components, tokens, layouts and theme from `src/`. No copies, no re-derived CSS, no second
   stack. If the mockup imports a component that exists in `src/`, implementation is a move, not a
   rewrite.
@@ -72,7 +75,8 @@ it does not interview the user or make product decisions.
 
 ## Finish the slice
 
-The winner is a diff in the invoking checkout, not a finished feature. Before calling it done:
+The winner is a diff in the invoking checkout, not a finished feature. Only finish it when
+implementation is authorized. Apply [verify](../verify/SKILL.md) at that delivery.
 
 - **The states the decision did not cover**: loading, empty, error, responsive, keyboard and
   accessibility. A comparison only builds what it needed to be compared.

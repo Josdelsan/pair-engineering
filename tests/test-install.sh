@@ -3,6 +3,7 @@
 set -euo pipefail
 SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 BASE="$(mktemp -d "${TMPDIR:-/tmp}/pair-install-test.XXXXXX")"
+BASE="$(cd "$BASE" && pwd -P)"
 trap 'rm -rf -- "$BASE"' EXIT
 REPO="$BASE/checkout with spaces"
 mkdir -p "$REPO"
@@ -45,24 +46,45 @@ new_case() {
 }
 pass 'OpenCode has all skills and exactly the requested command references'
 run_install
-for agent in .claude .codex; do
-  for name in elicitation autonomous-execution implementation-plan new-session-prompt extra-opinion mockup-companion; do
-    [ -L "$HOME/$agent/skills/$name" ] || fail "missing $agent skill $name"
+check_install() {
+  local mode="$1" config instructions dir name dest file installed link
+  {
+    echo '<!-- BEGIN pair-engineering -->'
+    cat "$REPO/rules/core.md"; printf '\n\n'
+    if [ "$mode" = paseo ]; then cat "$REPO/rules/paseo.md"; printf '\n\n'; fi
+    echo '<!-- END pair-engineering -->'
+  } > "$BASE/expected"
+  for config in "$CLAUDE_CONFIG_DIR" "$CODEX_HOME" "$XDG_CONFIG_HOME/opencode" "$HOME/.gemini/config"; do
+    instructions="$config/AGENTS.md"
+    if [ "$config" = "$CLAUDE_CONFIG_DIR" ]; then instructions="$config/CLAUDE.md"; fi
+    cmp -s "$BASE/expected" "$instructions" || fail "wrong $mode block in $instructions"
+    grep -Fq 'Load `coding` and `verify` before the first code edit' "$instructions" || fail "missing pre-edit routing in $instructions"
+    grep -Fq '`writing-docs`' "$instructions" || fail "missing docs routing in $instructions"
+    grep -Fq '`delivery`' "$instructions" || fail "missing delivery routing in $instructions"
+    for link in skills/coding/git.md skills/verify/local-data.md skills/extra-opinion/delegation.md; do
+      grep -Fq "\`$link\`" "$instructions" && [ -f "$config/$link" ] || fail "unresolved $link from $instructions"
+    done
+    for dir in "$REPO"/skills/*; do
+      name="${dir##*/}"; dest="$config/skills/$name"
+      if [ "$config" = "$HOME/.gemini/config" ]; then
+        [ -d "$dest" ] && [ ! -L "$dest" ] || fail "expected copied directory $dest"
+      else
+        [ -L "$dest" ] && [ "$(readlink "$dest")" = "$dir" ] || fail "wrong link $dest"
+      fi
+      for file in "$dir"/*; do
+        installed="$dest/${file##*/}"
+        [ ! -L "$installed" ] && cmp -s "$file" "$installed" || fail "missing or changed $installed"
+        while IFS= read -r link; do
+          [ -f "$dest/$link" ] || fail "unresolved $link from $installed"
+        done < <(grep -Eo '\]\([a-zA-Z0-9./_-]+\.md([#][a-zA-Z0-9_-]+)?\)' "$installed" | sed -E 's/^..//; s/[#)].*$//')
+      done
+    done
   done
-done
+}
+check_install paseo
 [ "$(find "$HOME/.config/opencode/commands" -type f | wc -l)" -eq 4 ] || fail 'unexpected command count'
-AG="$HOME/.gemini/config"
-for dir in "$REPO"/skills/*; do
-  name="${dir##*/}"
-  [ -d "$AG/skills/$name" ] && [ ! -L "$AG/skills/$name" ] || fail "Antigravity skill $name must be a real directory"
-  for file in "$dir"/*; do
-    [ -f "$AG/skills/$name/${file##*/}" ] && [ ! -L "$AG/skills/$name/${file##*/}" ] || fail "Antigravity file ${file##*/} must be a copy"
-    cmp -s "$file" "$AG/skills/$name/${file##*/}" || fail "Antigravity copy of ${file##*/} differs"
-  done
-done
-grep -Fq '<!-- BEGIN pair-engineering -->' "$AG/AGENTS.md" || fail 'Antigravity rules missing'
 pass 'default installs all agents; Antigravity skills are copies'
-snapshot > "$BASE/before"; run_install --claude --opencode --codex --claude; snapshot > "$BASE/after"
+snapshot > "$BASE/before"; run_install --claude --opencode --codex --antigravity --claude; snapshot > "$BASE/after"
 cmp -s "$BASE/before" "$BASE/after" || fail 'reinstall changed contents or duplicated entries'
 pass 'idempotent reinstall and repeated selectors'
 paseo="$(head -n 1 "$REPO/rules/paseo.md")"
@@ -71,6 +93,31 @@ if grep -Fq "$paseo" "$HOME/.claude/CLAUDE.md"; then fail 'Paseo not excluded'; 
 grep -Fq "$paseo" "$HOME/.codex/AGENTS.md" || fail 'another agent was changed'
 run_install --claude; grep -Fq "$paseo" "$HOME/.claude/CLAUDE.md" || fail 'Paseo not reenabled'
 pass 'no-paseo is scoped and reversible'
+
+run_install --no-paseo
+check_install portable
+run_install
+check_install paseo
+pass 'all agents preserve resources and routing across both rule modes'
+
+# Simulate the six-skill layout and old managed block without requiring Git history.
+new_case
+mv "$REPO/skills" "$BASE/current-skills"
+mv "$REPO/rules" "$BASE/current-rules"
+mkdir "$REPO/skills" "$REPO/rules"
+for name in autonomous-execution elicitation extra-opinion implementation-plan mockup-companion new-session-prompt; do
+  mkdir "$REPO/skills/$name"
+  printf '%s\n' '---' "name: $name" 'description: Previous version' '---' > "$REPO/skills/$name/SKILL.md"
+done
+printf 'Previous rules\n' > "$REPO/rules/coding.md"
+run_install
+mv "$REPO/skills" "$BASE/old-skills"; mv "$REPO/rules" "$BASE/old-rules"
+mv "$BASE/current-skills" "$REPO/skills"; mv "$BASE/current-rules" "$REPO/rules"
+run_install
+check_install paseo
+run_install --uninstall
+[ "$(find "$HOME" -type f -o -type l | wc -l)" -eq 0 ] || fail 'upgrade left managed files'
+pass 'upgrade replaces old rules and installs new skills and references'
 
 new_case
 mkdir -p "$HOME/.claude" "$HOME/.codex"
@@ -135,6 +182,7 @@ cmp -s "$BASE/before" "$BASE/after" || fail 'edited Antigravity skill changed'
 pass 'edited Antigravity skill files block update and uninstall'
 new_case
 run_install; mv "$REPO" "$BASE/moved checkout"; REPO="$BASE/moved checkout"; run_install
+check_install paseo
 [ "$(readlink "$HOME/.claude/skills/elicitation")" = "$REPO/skills/elicitation" ] || fail 'checkout not retargeted'
 cmp -s "$HOME/.config/opencode/skills/mockup-companion/reference.md" "$REPO/skills/mockup-companion/reference.md" || fail 'resource missing'
 pass 'moving the checkout preserves complete skill resources'

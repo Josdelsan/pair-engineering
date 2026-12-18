@@ -1,6 +1,6 @@
 ---
 name: implementation-plan
-description: "Writes a self-contained implementation plan from an agreed design, supplied text, or a design file. Use when the user asks to write an implementation plan, turn the current design into executable tasks, or prepare work for another session. Produces one private plan file and stops; it does not implement the plan or create commits."
+description: Write a private implementation plan when asked to turn an agreed design or specification into executable tasks.
 ---
 
 # Implementation plan
@@ -79,17 +79,12 @@ For every numbered task, specify:
   (affected tests, lint, types); the whole-feature suite belongs to *Validation and smoke test*, never
   to a task's checklist.
 
-Use a test-first cycle for defects and meaningful executable behavior: name the case, its assertion,
-the exact command that demonstrates the expected failure, and the command/result that demonstrates
-success. For documentation or other non-code deliverables, specify appropriate observable checks
-instead of manufacturing a failing code test.
-
-Verification commands must exist in the repository or be introduced explicitly by this plan. State
-their working directory and what counts as passing. Include the available lint, type, build or other
-checks relevant to the task; identify absent tooling rather than inventing a command for it.
-
-For database-backed checks, name the project tool that supplies the execution worktree's database
-and record serialization if isolation is unavailable.
+Use [verify](../verify/SKILL.md) to design checks without running them. For defects and
+meaningful test-first behavior, name the focused failing expectation and the command
+that demonstrates the fix. For documentation, specify observable checks. State working
+directories, expected results and missing tooling. For database checks name the project
+tool providing isolated state and serialize when concurrent isolation is unavailable.
+Task checklists describe evidence needed, not automatic runs after each task.
 
 Describe contracts and decisions, not implementation bodies. Do not fill the plan with source code
 that the executor should write against the actual files. Eliminate unresolved placeholders, vague
@@ -133,28 +128,8 @@ dependencies are ordered, and the verification steps have concrete outcomes. Rem
 accidental implementation or publication steps. Make necessary corrections in this same file.
 Do this review yourself; do not start `extra-opinion`, external reviewers, or a second planning loop.
 
-Return the absolute plan path and a one-line inventory of its tasks. Then offer the next steps as
-separate fenced blocks, one prompt each, with the absolute path substituted and nothing else inside
-the block. Follow each block with one line saying when to choose it. Choose only the applicable
-prompts:
-
-````text
-/extra-opinion "<absolute-plan-path>"
-````
-
-**Extra opinion** — a plan needing an adversarial read, especially irreversible work or changes
-involving authentication, authorization, cryptography, secrets, money or concurrency.
-
-````text
-/autonomous-execution "<absolute-plan-path>"
-````
-
-**Autonomous execution** — unattended execution of this increment.
-
-````text
-Implement the plan at "<absolute-plan-path>" task by task.
-````
-
-**Implementation** — paste it here or in a fresh session; the plan is self-contained either way.
-
-Offering these actions does not invoke them. Stop after delivering the plan.
+Return the absolute plan path and a one-line task inventory. Follow [handback](handback.md)
+when offering independent review (`extra-opinion`), unattended execution
+(`autonomous-execution`) or ordinary implementation. For ordinary execution use a
+single-line request to implement the plan at its absolute path. Offer only applicable
+actions. This planning workflow stops here.

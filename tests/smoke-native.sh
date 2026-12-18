@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Optional native catalog smoke check. Requires Codex/OpenCode; no model requests.
 set -euo pipefail
+umask 077
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 BASE="$(mktemp -d "${TMPDIR:-/tmp}/pair-native.XXXXXX")"
 PID=''
@@ -31,16 +32,24 @@ if [ "$oc_major" -ge 2 ]; then
     [ -n "$oc_url" ] && [ -n "$oc_pw" ] && break
     sleep 1
   done
-  [ -n "$oc_url" ] && [ -n "$oc_pw" ] || { cat "$BASE/opencode.log"; exit 1; }
-  oc_get() { curl -fsS -m 20 -u "opencode:$oc_pw" "$oc_url/api/$1"; }
-  # The first catalog request can answer before the config directory scan finishes: wait for it.
-  for _ in $(seq 1 30); do
-    oc_get command > "$BASE/config.json" 2>/dev/null || :
-    oc_get skill > "$BASE/skills.json" 2>/dev/null || :
-    grep -q '"name"[[:space:]]*:[[:space:]]*"elicitation"' "$BASE/config.json" "$BASE/skills.json" 2>/dev/null && break
+  [ -n "$oc_url" ] && [ -n "$oc_pw" ] || { echo 'OpenCode startup incomplete' >&2; exit 1; }
+  oc_get() { curl -fsS -m 3 -u "opencode:$oc_pw" "$oc_url/api/$1"; }
+  cmd_re() { printf '"name"[[:space:]]*:[[:space:]]*"%s"' "$1"; }
+  # The two catalogs can finish scanning independently.
+  catalogs_ready() {
+    local dir name
+    for name in elicitation autonomous-execution implementation-plan new-session-prompt; do
+      grep -Eq "$(cmd_re "$name")" "$BASE/config.json" || return 1
+    done
+    for dir in "$ROOT"/skills/*; do
+      grep -Eq "$(cmd_re "${dir##*/}")" "$BASE/skills.json" || return 1
+    done
+  }
+  deadline=$((SECONDS + 30))
+  until oc_get command > "$BASE/config.json" && oc_get skill > "$BASE/skills.json" && catalogs_ready; do
+    [ "$SECONDS" -lt "$deadline" ] || { echo 'OpenCode catalogs incomplete' >&2; exit 1; }
     sleep 1
   done
-  cmd_re() { printf '"name"[[:space:]]*:[[:space:]]*"%s"' "$1"; }
 else
   opencode debug config > "$BASE/config.json"
   opencode debug skill > "$BASE/skills.json"
@@ -71,7 +80,7 @@ while IFS= read -r -t 20 line <&4; do
     printf '%s\n' "$line" > "$BASE/codex.json"; found=1; break
   fi
 done
-[ "$found" -eq 1 ] || { cat "$BASE/codex.log"; exit 1; }
+[ "$found" -eq 1 ] || { echo 'Codex skills/list unavailable' >&2; exit 1; }
 for dir in "$ROOT"/skills/*; do
   name="${dir##*/}"
   count="$(grep -Eo '"name"[[:space:]]*:[[:space:]]*"'"$name"'"' "$BASE/codex.json" | wc -l)"

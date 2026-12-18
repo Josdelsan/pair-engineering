@@ -1,12 +1,12 @@
 ---
 name: autonomous-execution
-description: Executes an agreed delivery increment without supervision, deciding small reversible things itself and stopping at its acceptance boundary or anything that needs the user. Use ONLY when the user has explicitly asked for unattended or AFK execution — never on its own initiative, and never for normal interactive work or a single small task.
+description: Execute an agreed increment only when the user explicitly requests unattended or AFK work.
 ---
 
 # Autonomous execution (AFK)
 
 Use only when the user opts into unattended execution of an agreed increment, not an entire roadmap.
-AFK changes supervision, not authorization. Routine local work does not require this skill.
+AFK changes supervision, not authorization. Exclude routine interactive work and single small tasks.
 An absent runtime approval prompt is not permission.
 
 ## Execute the increment
@@ -18,7 +18,8 @@ An absent runtime approval prompt is not permission.
   acceptance boundary; extra commits, subagents or session rotation do not authorize further scope.
 - Use an isolated task worktree, not the primary checkout.
   Reuse suitable isolation across tasks and rotations rather than provisioning it again.
-- Parallelize independent tasks when the runtime supports it; otherwise work sequentially.
+- Parallelize independent tasks only with authorized, isolated writers. Follow
+  [delegation](../extra-opinion/delegation.md) before assigning work.
 - Stop if a task still fails after a genuine root-cause attempt, or needs a decision outside the
   approved scope.
 
@@ -36,17 +37,16 @@ requests are the exception; they still follow `extra-opinion`'s confidentiality 
 
 Use the host's reported context usage. Rotate at roughly **40% of the window**, and at a task boundary
 when remaining tasks are independent of the current context. Finish or cancel in-flight work first.
-Prepare the continuation with
-`new-session-prompt` in the same worktree and, where supported, host workspace. Follow the host's status checks.
-After launching the successor, the predecessor must stop editing and never resume. Before writing,
-the successor must confirm that the predecessor is idle; otherwise it must not write.
+Use [new-session-prompt](../new-session-prompt/SKILL.md) for continuation and the
+writer transition. Rotation never resets the run budget.
 
 ## Escalation and handback
 
 When blocked, report the decision needed, viable options and recommendation, progress, and observed
 checks, then wait. Resolve ordinary implementation uncertainty from project evidence first.
 
-At the acceptance boundary, report:
+At the acceptance boundary, apply [verify](../verify/SKILL.md) to the whole increment.
+Report:
 
 - Per worktree/branch, each task commit's SHA and one-line description, plus the tip's diffstat.
 - Exact verification commands, observed results and deferred checks.
