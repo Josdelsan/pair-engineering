@@ -287,3 +287,52 @@ test("summaries are scoped, invalidated on change, and never control status", as
   await assert.rejects(run([changed]));
   assert.equal(emitted, 2);
 });
+
+test("foreign child permission stays local", async (t) => {
+  const { p, db, a, agents } = fixture(t);
+  agents.push({
+    ...a,
+    id: "child",
+    workspaceId: "another",
+    labels: { [parent]: a.id },
+    pendingPermissions: [{ id: "perm", title: "Proyecto privado XYZ" }],
+  });
+  const [card] = await loadCards(p, db);
+  const { context } = await import("../server/assistant.ts");
+  assert.equal(card.reason, "Proyecto privado XYZ");
+  assert.doesNotMatch(JSON.stringify(context([card])), /Proyecto privado XYZ/);
+});
+
+test("malformed automatic summaries cannot keep spending quota after restart", async (t) => {
+  const { p, db, handle } = fixture(t);
+  const { createSummarizer } = await import("../server/summaries.ts");
+  const config = {
+    read: async () => ({
+      status: "ready",
+      revision: "r",
+      values: settings.schema.parse({ enabled: true, summaries: true }),
+    }),
+  };
+  const cards = await loadCards(p, db);
+  let calls = 0;
+  const native = {
+    ...handle,
+    id: "summary-session",
+    refresh: async () => ({
+      agent: { metadata: { [owner]: "assistant" }, background: true, pendingPermissions: [] },
+    }),
+    run: async () => {
+      calls++;
+      return { status: "idle", lastMessage: "invalid JSON" };
+    },
+  };
+  p.agents.create = async () => native;
+  p.agents.ref = () => native;
+  const tick = () => createSummarizer(() => true)(p, db, config, "r", cards);
+  tick();
+  await new Promise(setImmediate);
+  const result = tick();
+  await new Promise(setImmediate);
+  assert.equal(calls, 1);
+  assert.equal(result.summaryWarning, true);
+});

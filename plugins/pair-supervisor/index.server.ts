@@ -123,6 +123,11 @@ export default function contribute(server: PluginServerContext) {
       invalidate();
       return result.accepted ? save(dest.project + " · " + result.message) : result;
     }
+    if (/^(?:dile|pídele|envíale)\b/i.test(text))
+      return {
+        accepted: false,
+        message: "No se ha enviado nada. Usa «Dile al de [trabajo] que [mensaje]» o abre la tarjeta.",
+      };
     const state = await config.read();
     if (
       state.status !== "ready" ||

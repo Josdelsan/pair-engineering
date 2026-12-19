@@ -78,7 +78,7 @@ export function Composer({ surface, agent }: { surface: Surface; agent?: Member 
       });
       update(
         result.accepted
-          ? { text: "", key: newKey(), notice: result.message }
+          ? { text: "", key: newKey(), notice: agent ? result.message : undefined }
           : { ...draft, waiting: false, notice: result.message, choices: result.choices },
       );
     } catch {

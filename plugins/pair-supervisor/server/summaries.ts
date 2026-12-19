@@ -37,7 +37,7 @@ export async function summarizeProject(
 
 export function createSummarizer(live: () => boolean) {
   const next = new Map<string, number>();
-  const failed = new Set<string>();
+
   let running = false;
   return (api: PaseoApi, db: Store, config: Config, revision: string, cards: Card[]) => {
     const now = Date.now();
@@ -45,21 +45,22 @@ export function createSummarizer(live: () => boolean) {
       ...card,
       summary: card.stale ? undefined : db.summary(card.root.id, version(card, revision)),
     }));
-    const missing = enriched.filter((c) => !c.summary && !c.stale && c.history.length);
+    const missing = enriched.filter((c) => c.summary === undefined && !c.stale && c.history.length);
     const project = missing.find((c) => (next.get(c.projectId) ?? 0) <= now)?.projectId;
     if (!running && project) {
       running = true;
       next.set(project, now + 180000);
       const batch = missing.filter((c) => c.projectId === project).slice(0, 12);
+      // Reserve before dispatch. An empty value suppresses automatic retries, including after reload.
+      for (const card of batch) db.saveSummary(card.root.id, version(card, revision), "");
       void summarizeProject(api, db, config, revision, batch, live)
-        .then(
-          () => failed.delete(project),
-          () => failed.add(project),
-        )
+        .catch(() => {
+          /* The durable reservation signals a failed/incomplete attempt on the next read. */
+        })
         .finally(() => {
           running = false;
         });
     }
-    return { cards: enriched, summaryWarning: missing.some((c) => failed.has(c.projectId)) };
+    return { cards: enriched, summaryWarning: !running && enriched.some((c) => c.summary === "") };
   };
 }

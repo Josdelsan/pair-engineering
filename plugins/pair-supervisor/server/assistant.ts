@@ -18,7 +18,7 @@ export function context(cards: Card[]) {
     proyecto: excerpt(c.project, 60),
     trabajo: excerpt(c.root.title, 90),
     estado: c.stage,
-    motivo: excerpt(c.reason, 120),
+    motivo: c.stage === "Atención" ? "Requiere atención" : excerpt(c.reason, 120),
     agentes: c.children.length,
     avance: c.stale ? "Sin confirmar" : excerpt(c.history[0]?.text || "", 230),
     fecha: c.history[0]?.at,
