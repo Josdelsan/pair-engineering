@@ -1,0 +1,6 @@
+{
+  "id": "pair-supervisor",
+  "name": "Pair · Supervisor",
+  "description": "Estado de los trabajos, respuestas y orquestador por host.",
+  "requirements": { "paseo": ">=0.21.5" }
+}
