@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import contribute from "../index.server.ts";
 import { openStore } from "../server/store.ts";
 import { deliver, loadCards } from "../server/board.ts";
-import { group, parent, owner, classify, member, excerpt, route } from "../server/state.ts";
+import { group, parent, owner, classify, member, excerpt } from "../server/state.ts";
+import { route } from "../shared/route.ts";
 import { board, settings, instruction, checkRequest } from "../shared/api.ts";
 import { consult } from "../server/assistant.ts";
 
@@ -194,8 +195,20 @@ test("real RPC contracts reject stale permissions and route exactly once", async
     a.pendingPermissions = [{ id: "new", name: "prueba" }];
     assert.equal(await methods[checkRequest.name]({ id: "a", workspace: "w", request: "old" }), false);
     a.pendingPermissions = [];
-    const cmd = { text: "Dile al de Hackbox que pruebe ahora", key: "test-message-001", host: "test" };
+    const cmd = {
+      text: "Dile al de Hackbox que pruebe ahora",
+      key: "test-message-001",
+      host: "test",
+      expected: { id: "a", workspace: "w" },
+    };
     await assert.rejects(methods[instruction.name]({ ...cmd, host: "other" }));
+    const replaced = await methods[instruction.name]({
+      ...cmd,
+      key: "stale-destination",
+      expected: { id: "original", workspace: "w" },
+    });
+    assert.equal(replaced.accepted, false);
+    assert.equal(sent.length, 0);
     assert.equal((await methods[instruction.name](cmd)).accepted, true);
     assert.deepEqual(sent, [["pruebe ahora", { messageId: cmd.key, activeTurnBehavior: "steer" }]]);
   } finally {
@@ -203,4 +216,32 @@ test("real RPC contracts reject stale permissions and route exactly once", async
     if (old === undefined) delete process.env.PASEO_HOME;
     else process.env.PASEO_HOME = old;
   }
+});
+
+test("pending background work prevents completion", (t) => {
+  const { a } = fixture(t);
+  for (const extra of [{ waitingOn: 1 }, { backgroundWork: { runningCount: 2, count: 2 } }]) {
+    const result = classify(member({ ...a, ...extra }), [], {
+      stale: false,
+      outcome: "completed",
+      history: [{ text: "Completado. Pruebas superadas." }],
+    });
+    assert.notEqual(result.stage, "Listos");
+  }
+});
+test("failed root remains visible even with an active child", (t) => {
+  const { a } = fixture(t);
+  const result = classify(member({ ...a, status: "error" }), [member({ ...a, status: "running" })], {
+    history: [],
+    outcome: "failed",
+    stale: false,
+  });
+  assert.equal(result.stage, "Detenidos");
+});
+test("a local ID collision cannot adopt another host's child", (t) => {
+  const { a, space } = fixture(t);
+  const remote = { ...a, id: "other", labels: { [parent]: a.id, "paseo.parent-server-id": "remote" } };
+  const roots = group([a, remote], [space], "test");
+  assert.equal(roots.length, 2);
+  assert.equal(roots[0].children.length, 0);
 });

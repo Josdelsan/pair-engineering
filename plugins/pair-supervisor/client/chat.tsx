@@ -4,6 +4,7 @@ import { useRpc, type PluginSurfaceProps } from "@getpaseo/plugin/client";
 import { Icon, TextInput } from "@getpaseo/plugin/client/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { RpcOutput } from "@getpaseo/plugin";
+import { route } from "../shared/route";
 import { board, instruction, type Member, type Target } from "../shared/api";
 
 export type Data = RpcOutput<typeof board>;
@@ -21,7 +22,15 @@ export function useBoard(host: string) {
 }
 
 const newKey = () => "msg-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-type Draft = { text: string; key: string; waiting?: boolean; notice?: string; choices?: Target[] };
+type Draft = {
+  expected?: Target;
+  label?: string;
+  text: string;
+  key: string;
+  waiting?: boolean;
+  notice?: string;
+  choices?: Target[];
+};
 export function Composer({ surface, agent }: { surface: Surface; agent?: Member }) {
   const { data, theme, host, offline, navigation } = surface;
   const colors = theme.colors;
@@ -37,15 +46,33 @@ export function Composer({ surface, agent }: { surface: Surface; agent?: Member 
   });
   const update = (value: Draft) => client.setQueryData(key, value);
   const blocked = offline || draft.waiting || !draft.text.trim() || !!agent?.requests.length;
+  function edit(text: string) {
+    const order = agent ? null : route(text.trim(), data.cards);
+    const match = order?.candidates.length === 1 ? order.candidates[0] : undefined;
+    // Keep a resolved recipient across polls and dictation updates until the address is edited.
+    const address = (value: string) => value.trim().split(/\s+que\s+/i)[0];
+    const keep = draft.expected && order && address(text) === address(draft.text);
+    update({
+      text,
+      key: newKey(),
+      expected: keep
+        ? draft.expected
+        : match
+          ? { id: match.root.id, workspace: match.root.workspace }
+          : undefined,
+      label: keep ? draft.label : match ? match.project + " · " + match.root.title : undefined,
+    });
+  }
   async function send(choice?: Target) {
     if (blocked || client.getQueryData<Draft>(key)?.waiting) return;
     const target = choice ?? agent;
-    const text = choice ? draft.text.replace(/^.*?\s+que\s+/i, "") : draft.text;
+    const text = choice ? (route(draft.text.trim(), data.cards)?.body ?? "") : draft.text;
     update({ ...draft, waiting: true, notice: "Enviando…" });
     try {
       const result = await rpc({
         text,
         host: data.host,
+        expected: target ? undefined : draft.expected,
         key: draft.key,
         target: target ? { id: target.id, workspace: target.workspace } : undefined,
       });
@@ -98,7 +125,7 @@ export function Composer({ surface, agent }: { surface: Surface; agent?: Member 
           maxLength={8000}
           editable={!draft.waiting}
           value={draft.text}
-          onChangeText={(text) => update({ text, key: newKey() })}
+          onChangeText={edit}
           placeholder={agent ? "Escribe una indicación…" : "Pregunta o escribe «Dile al de… que…»"}
           placeholderTextColor={colors.foregroundMuted}
           style={{
@@ -112,7 +139,11 @@ export function Composer({ surface, agent }: { surface: Surface; agent?: Member 
         />
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <Text style={{ color: colors.foregroundMuted, flex: 1, fontSize: 12 }}>
-            {agent ? agent.provider + " · " + agent.title : "Orquestador · " + host.label}
+            {agent
+              ? agent.provider + " · " + agent.title
+              : draft.label
+                ? "Para " + draft.label
+                : "Orquestador · " + host.label}
           </Text>
           {agent && navigation && (
             <Pressable

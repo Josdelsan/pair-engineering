@@ -74,6 +74,7 @@ export const instruction = defineRpc({
     key: z.string().min(12).max(120),
     host: z.string().min(1),
     target: target.optional(),
+    expected: target.optional(),
   }),
   output: z.object({ message: z.string(), accepted: z.boolean(), choices: z.array(target).optional() }),
 });

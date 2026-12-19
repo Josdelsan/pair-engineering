@@ -20,6 +20,7 @@ export function openStore(serverId: string, home = process.env.PASEO_HOME || joi
   db.prepare("DELETE FROM progress WHERE at < ?").run(Date.now() - 30 * 86400000);
   return {
     cwd,
+    serverId,
     close: () => db.close(),
     progress(id: string) {
       const row = db.prepare("SELECT * FROM progress WHERE agent=?").get(id);

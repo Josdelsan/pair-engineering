@@ -30,7 +30,8 @@ export function member(a: PaseoAgent): Member {
       a.status === "running" ||
       a.status === "initializing" ||
       !!a.nextTurnPending ||
-      !!a.backgroundWork?.runningCount,
+      !!a.waitingOn ||
+      !!(a.backgroundWork?.runningCount ?? a.backgroundWork?.count),
     requests: a.pendingPermissions.map((p) => ({
       id: p.id,
       title: excerpt(p.title || p.name, 120) || "Solicitud de Paseo",
@@ -38,7 +39,7 @@ export function member(a: PaseoAgent): Member {
   };
 }
 
-export function group(agents: PaseoAgent[], spaces: PaseoWorkspace[]) {
+export function group(agents: PaseoAgent[], spaces: PaseoWorkspace[], serverId: string) {
   const active = new Map(
     spaces.filter((w) => !w.archivingAt && !w.internal && !w.background).map((w) => [w.id, w]),
   );
@@ -50,6 +51,8 @@ export function group(agents: PaseoAgent[], spaces: PaseoWorkspace[]) {
     let root = agent;
     const visited = new Set([agent.id]);
     while (root.labels?.[parent]) {
+      const parentServer = root.labels["paseo.parent-server-id"];
+      if (parentServer && parentServer !== serverId) break;
       const next = byId.get(root.labels[parent]);
       if (!next || visited.has(next.id)) break;
       visited.add(next.id);
@@ -75,6 +78,16 @@ export function classify(root: Member, children: Member[], facts: Snapshot): Pic
   const all = [root, ...children];
   const pending = all.flatMap((a) => a.requests);
   if (pending.length) return { stage: "Atención", reason: pending[0].title };
+  if (all.some((a) => a.status === "error") || ["failed", "canceled"].includes(facts.outcome))
+    return {
+      stage: "Detenidos",
+      reason:
+        root.status === "error" || facts.outcome === "failed"
+          ? "Falló el agente principal"
+          : facts.outcome === "canceled"
+            ? "Turno cancelado"
+            : "Falló un subagente",
+    };
   const working = all.filter((a) => a.running).length;
   const text = facts.stale ? "" : (facts.history[0]?.text ?? "");
   if (
@@ -86,10 +99,7 @@ export function classify(root: Member, children: Member[], facts: Snapshot): Pic
     return { stage: "Atención", reason: "Posible decisión en el último mensaje" };
   if (working)
     return { stage: "En curso", reason: working === 1 ? "1 agente activo" : working + " agentes activos" };
-  if (root.status === "error" || ["failed", "canceled"].includes(facts.outcome))
-    return { stage: "Detenidos", reason: "Turno interrumpido o fallido" };
   if (
-    all.some((a) => a.status === "error") ||
     /pendiente|falta (?:probar|validar|verificar)|sin (?:probar|verificar)|unverified|no (?:he|se ha) (?:podido )?(?:probado|probar|verifica)|failed|no verificado/i.test(
       text,
     )
@@ -108,30 +118,4 @@ export function classify(root: Member, children: Member[], facts: Snapshot): Pic
     stage: "En espera",
     reason: facts.stale ? "Información incompleta" : "Sin turno activo · revisa el resultado",
   };
-}
-
-export function route<T extends Pick<Card, "root" | "project" | "space" | "branch">>(
-  text: string,
-  cards: T[],
-) {
-  const order = text.match(
-    /^(?:dile|pídele|envíale)\s+(?:al? |a la )?(?:de |del )?(.+?)\s+que\s+([\s\S]+)$/i,
-  );
-  if (!order) return null;
-  const normalize = (s: string) =>
-    s
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/\p{M}/gu, "")
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
-      .trim();
-  const key = normalize(order[1]);
-  const candidates = cards.filter(
-    (c) =>
-      key &&
-      [c.project, c.space, c.root.title, c.branch].some((value) =>
-        (" " + normalize(value) + " ").includes(" " + key + " "),
-      ),
-  );
-  return { body: order[2].trim(), candidates };
 }

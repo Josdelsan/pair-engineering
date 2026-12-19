@@ -80,6 +80,7 @@ export function PreferencesScreen({ theme, host }: PluginSurfaceProps) {
       )}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
         <Pressable
+          accessibilityRole="button"
           disabled={!valid.success || state.saving || !edit}
           onPress={async () => {
             if (await state.save(form.values, form.revision)) {

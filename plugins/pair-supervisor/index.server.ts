@@ -2,7 +2,8 @@ import type { PluginServerContext, PluginHandlerContext } from "@getpaseo/plugin
 import { board, instruction, checkRequest, settings, type Card } from "./shared/api.ts";
 import { current, deliver, inventory, loadCards } from "./server/board.ts";
 import { consult } from "./server/assistant.ts";
-import { route, owner, member, excerpt } from "./server/state.ts";
+import { route } from "./shared/route.ts";
+import { owner, member, excerpt } from "./server/state.ts";
 import { openStore, type Store } from "./server/store.ts";
 
 type Api = PluginHandlerContext["paseo"];
@@ -69,7 +70,7 @@ export default function contribute(server: PluginServerContext) {
     const live = await current(paseo, t);
     return !!live?.a.pendingPermissions.some((r) => r.id === t.request);
   });
-  server.handle(instruction, async ({ text, key, target, host: origin }, { paseo }) => {
+  server.handle(instruction, async ({ text, key, target, expected, host: origin }, { paseo }) => {
     const db = await store(paseo);
     if (origin !== host) throw new Error("El host ha cambiado");
     if (target) {
@@ -86,7 +87,7 @@ export default function contribute(server: PluginServerContext) {
     };
     if (order) {
       // Re-resolve against a fresh inventory, even if a cached match was unique.
-      const fresh = (await inventory(paseo)).map(({ agent, space }) => ({
+      const fresh = (await inventory(paseo, host)).map(({ agent, space }) => ({
         root: member(agent),
         project: space.projectCustomName || space.projectDisplayName,
         space: space.title || space.name || space.id,
@@ -102,7 +103,14 @@ export default function contribute(server: PluginServerContext) {
           choices: candidates.map((c) => ({ id: c.root.id, workspace: c.root.workspace })),
         };
       const dest = candidates[0];
-      if (order.candidates.length !== 1 || order.candidates[0].root.id !== dest.root.id)
+      if (
+        !expected ||
+        expected.id !== dest.root.id ||
+        expected.workspace !== dest.root.workspace ||
+        order.candidates.length !== 1 ||
+        order.candidates[0].root.id !== dest.root.id ||
+        order.candidates[0].root.workspace !== dest.root.workspace
+      )
         return { accepted: false, message: "Han cambiado los trabajos. Revisa el destino antes de enviar." };
       const result = await deliver(paseo, db, dest.root, body, key);
       invalidate();
@@ -114,7 +122,9 @@ export default function contribute(server: PluginServerContext) {
       !state.values.enabled ||
       /^(estado|pendientes|resumen|ayuda)$/i.test(text)
     ) {
-      const focus = cards.filter((c) => c.stage === "Atención" || c.stage === "Por verificar");
+      const focus = cards.filter(
+        (c) => c.stage === "Atención" || c.stage === "Por verificar" || c.stage === "Detenidos",
+      );
       return save(
         [
           cards.length + " trabajos · " + focus.length + " por revisar",

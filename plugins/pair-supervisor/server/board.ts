@@ -20,7 +20,7 @@ async function pages<T>(
   return rows;
 }
 
-export async function inventory(p: PaseoApi) {
+export async function inventory(p: PaseoApi, serverId: string) {
   const [agents, spaces] = await Promise.all([
     pages((cursor) =>
       p.agents.list({
@@ -33,6 +33,7 @@ export async function inventory(p: PaseoApi) {
   return group(
     agents.map((e) => e.agent),
     spaces,
+    serverId,
   );
 }
 
@@ -68,7 +69,7 @@ export async function snapshot(p: PaseoApi, db: Store, a: PaseoAgent) {
 }
 
 export async function loadCards(p: PaseoApi, db: Store) {
-  const groups = await inventory(p);
+  const groups = await inventory(p, db.serverId);
   const cards: Card[] = [];
   // Bound concurrent tail reads on a cold start.
   async function worker() {
