@@ -110,7 +110,7 @@ function Ticket({ card, surface }: { card: Card; surface: Surface }) {
           numberOfLines={expanded ? undefined : 4}
           style={{ fontSize: 14, lineHeight: 20, color: c.foreground }}
         >
-          {last.text}
+          {card.summary ? "IA · " + card.summary : last.text}
         </Text>
       )}
       {requests.length ? (
@@ -136,7 +136,7 @@ function Ticket({ card, surface }: { card: Card; surface: Surface }) {
           <Text selectable style={{ fontSize: 12, color: c.foregroundMuted }}>
             {card.space} · {card.branch} · {root.provider} · Inicio {new Date(card.created).toLocaleString()}
           </Text>
-          {history.slice(1).map((point) => (
+          {history.slice(card.summary ? 0 : 1).map((point) => (
             <Text selectable key={point.at} style={{ color: c.foregroundMuted, fontSize: 13 }}>
               {age(point.at)} · {point.text}
             </Text>
@@ -279,6 +279,11 @@ export function Dashboard(props: PluginScreenProps) {
           Sin conexión · última lectura {age(new Date(data.fetchedAt).toISOString())}. Envíos desactivados.
         </Text>
       )}
+      {data.summaryWarning && (
+        <Text style={{ color: c.statusWarning }}>
+          Resumen de IA no disponible para algunos avances. Se muestran extractos locales.
+        </Text>
+      )}
       {!filtered.length && (
         <Text style={{ color: c.foregroundMuted }}>
           {only
@@ -374,10 +379,10 @@ export function Footer(props: PluginChatFooterItemProps) {
         {card.stale || query.isError ? "Sin confirmar" : age(card.history[0]?.at || card.updated)}
       </Text>
       <Text selectable numberOfLines={expanded ? undefined : 3} style={{ color: c.foreground }}>
-        {card.history[0]?.text || card.reason}
+        {card.summary ? "IA · " + card.summary : card.history[0]?.text || card.reason}
       </Text>
       {expanded &&
-        card.history.slice(1).map((h) => (
+        card.history.slice(card.summary ? 0 : 1).map((h) => (
           <Text key={h.at} selectable style={{ color: c.foregroundMuted }}>
             {age(h.at)} · {h.text}
           </Text>

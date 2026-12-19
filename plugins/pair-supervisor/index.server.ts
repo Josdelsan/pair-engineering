@@ -1,6 +1,7 @@
 import type { PluginServerContext, PluginHandlerContext } from "@getpaseo/plugin/server";
 import { board, instruction, checkRequest, settings, type Card } from "./shared/api.ts";
 import { current, deliver, inventory, loadCards } from "./server/board.ts";
+import { createSummarizer } from "./server/summaries.ts";
 import { consult } from "./server/assistant.ts";
 import { route } from "./shared/route.ts";
 import { owner, member, excerpt } from "./server/state.ts";
@@ -13,6 +14,7 @@ export default function contribute(server: PluginServerContext) {
   let storage: Store | undefined;
   let host = "";
   let busy = false;
+  const summarize = createSummarizer(() => live);
   let cache: { cards: Card[]; fetchedAt: number } | undefined;
   let pending: Promise<Card[]> | undefined;
   let generation = 0;
@@ -58,8 +60,13 @@ export default function contribute(server: PluginServerContext) {
   server.handle(board, async (_, { paseo }) => {
     const db = await store(paseo);
     const [result, state] = await Promise.all([read(paseo, db), config.read()]);
+    const summaries =
+      state.status === "ready" && state.values.enabled && state.values.summaries
+        ? summarize(paseo, db, config, state.revision, result.cards)
+        : {};
     return {
       ...result,
+      ...summaries,
       host,
       messages: db.messages(),
       busy,

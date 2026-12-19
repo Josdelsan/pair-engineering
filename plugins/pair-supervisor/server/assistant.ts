@@ -32,6 +32,7 @@ export async function consult(
   revision: string,
   question: string,
   cards: Card[],
+  summaryProject?: string,
 ) {
   const clean = excerpt(question, 2000);
   if (!clean || clean !== question.replace(/\s+/g, " ").trim())
@@ -40,17 +41,21 @@ export async function consult(
   if (state.status !== "ready" || !state.values.enabled || state.revision !== revision)
     return "Configuración modificada. Consulta cancelada.";
   const { provider, rules } = state.values;
-  const previous = db.session(revision);
+  const summarizing = summaryProject !== undefined;
+  if (summarizing && (!state.values.summaries || cards.some((c) => c.projectId !== summaryProject)))
+    throw Error("Invalid scope");
+  const sessionKey = JSON.stringify([revision, summaryProject ?? null]);
+  const previous = db.session(sessionKey);
   const agent = previous
     ? p.agents.ref(previous)
     : await p.agents.create({
         cwd: db.cwd,
         background: true,
-        title: "Pair · Orquestador",
+        title: summarizing ? "Pair · Resúmenes" : "Pair · Orquestador",
         metadata: { [owner]: "assistant" },
         config: { provider, systemPrompt: policy, toolPolicy: { preapproved: [], unmatched: "deny" } },
       });
-  if (!previous) db.bind(revision, agent.id);
+  if (!previous) db.bind(sessionKey, agent.id);
   const current = (await agent.refresh())?.agent;
   if (
     !current?.background ||
@@ -61,7 +66,13 @@ export async function consult(
     current.pendingPermissions.length
   )
     return "La sesión del orquestador no está disponible. No se ha reenviado la consulta.";
-  const snapshot = JSON.stringify(context(cards));
+  const snapshot = JSON.stringify(
+    context(cards).map((item, i) =>
+      summarizing
+        ? { ...item, n: i, anteriores: cards[i].history.slice(1).map((h) => excerpt(h.text, 180)) }
+        : item,
+    ),
+  );
   const latest = await config.read();
   if (latest.status !== "ready" || latest.revision !== revision || !latest.values.enabled)
     return "Consulta cancelada por un cambio de ajustes.";
@@ -69,7 +80,7 @@ export async function consult(
     [
       policy,
       "Preferencias de respuesta:",
-      rules,
+      summarizing ? "" : rules,
       "Datos del tablero (máximo 40):",
       snapshot,
       "Pregunta:",

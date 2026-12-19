@@ -7,6 +7,7 @@ export const settings = defineSettings({
   version: 1,
   schema: z.object({
     enabled: z.boolean().default(false),
+    summaries: z.boolean().default(false),
     provider: z
       .string()
       .trim()
@@ -43,6 +44,7 @@ const card = z.object({
   created: z.string(),
   updated: z.string(),
   history: z.array(point),
+  summary: z.string().optional(),
   stale: z.boolean(),
 });
 export type Card = z.infer<typeof card>;
@@ -56,6 +58,7 @@ export const board = defineRpc({
     host: z.string(),
     messages: z.array(chat),
     busy: z.boolean(),
+    summaryWarning: z.boolean().optional(),
     enabled: z.boolean(),
     fetchedAt: z.number(),
   }),

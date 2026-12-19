@@ -245,3 +245,45 @@ test("a local ID collision cannot adopt another host's child", (t) => {
   assert.equal(roots.length, 2);
   assert.equal(roots[0].children.length, 0);
 });
+
+test("summaries are scoped, invalidated on change, and never control status", async (t) => {
+  const { p, db, handle } = fixture(t);
+  const { summarizeProject, version } = await import("../server/summaries.ts");
+  const cfg = {
+    status: "ready",
+    revision: "r",
+    values: settings.schema.parse({ enabled: true, summaries: true }),
+  };
+  const config = { read: async () => cfg };
+  const [card] = await loadCards(p, db);
+  let emitted = 0;
+  let answer = '[{"n":0,"texto":"Falta probar en el dispositivo.","stage":"Listos"}]';
+  const native = {
+    ...handle,
+    id: "summary-session",
+    refresh: async () => ({
+      agent: { metadata: { [owner]: "assistant" }, background: true, pendingPermissions: [] },
+    }),
+    run: async () => {
+      emitted++;
+      return { status: "idle", lastMessage: answer };
+    },
+  };
+  p.agents.create = async () => native;
+  p.agents.ref = () => native;
+  const run = (batch) => summarizeProject(p, db, config, "r", batch, () => true);
+  await assert.rejects(run([card, { ...card, projectId: "other" }]));
+  assert.equal(emitted, 0);
+  await run([card]);
+  assert.equal(emitted, 1);
+  assert.equal(card.stage, "Por verificar");
+  assert.equal(db.summary(card.root.id, version(card, "r")), "Falta probar en el dispositivo.");
+  assert.equal(db.summary(card.root.id, version(card, "new")), undefined);
+  const changed = { ...card, history: [{ text: "Cambió el resultado", at: "now" }] };
+  answer = '[{"n":1,"texto":"Soy otro trabajo"}]';
+  await assert.rejects(run([changed]));
+  assert.equal(db.summary(card.root.id, version(changed, "r")), undefined);
+  cfg.values.summaries = false;
+  await assert.rejects(run([changed]));
+  assert.equal(emitted, 2);
+});

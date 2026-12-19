@@ -45,12 +45,29 @@ export function PreferencesScreen({ theme, host }: PluginSurfaceProps) {
       <Pressable
         accessibilityRole="switch"
         accessibilityState={{ checked: form.values.enabled }}
-        onPress={() => change({ enabled: !form.values.enabled })}
+        onPress={() => change({ enabled: !form.values.enabled, summaries: false })}
       >
         <Text style={{ color: c.accent, fontWeight: "600", paddingVertical: 8 }}>
           Consultas con IA · {form.values.enabled ? "Activadas" : "Desactivadas"}
         </Text>
       </Pressable>
+      {form.values.enabled && (
+        <>
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: form.values.summaries }}
+            onPress={() => change({ summaries: !form.values.summaries })}
+          >
+            <Text style={{ color: c.accent, fontWeight: "600", paddingVertical: 8 }}>
+              Resúmenes automáticos · {form.values.summaries ? "Activados" : "Desactivados"}
+            </Text>
+          </Pressable>
+          <Text style={{ color: c.foregroundMuted }}>
+            Usa el mismo proveedor en sesiones de fondo separadas por proyecto. Con el tablero, panel o pie de
+            chat abierto, procesa avances nuevos cada tres minutos por proyecto. Puede consumir cuota.
+          </Text>
+        </>
+      )}
       <Text style={{ color: c.foreground }}>Proveedor/modelo de Paseo</Text>
       <TextInput
         accessibilityLabel="Proveedor y modelo"

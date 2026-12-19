@@ -11,6 +11,7 @@ export function openStore(serverId: string, home = process.env.PASEO_HOME || joi
   mkdirSync(cwd, { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(join(dir, "state.sqlite"));
   db.exec(`
+    CREATE TABLE IF NOT EXISTS summaries(agent TEXT PRIMARY KEY, version TEXT, body TEXT, at INTEGER);
     CREATE TABLE IF NOT EXISTS progress(agent TEXT PRIMARY KEY, version TEXT, at INTEGER, points TEXT);
     CREATE TABLE IF NOT EXISTS turns(agent TEXT PRIMARY KEY, turn TEXT, outcome TEXT);
     CREATE TABLE IF NOT EXISTS deliveries(id TEXT PRIMARY KEY, target TEXT, at INTEGER, result TEXT);
@@ -18,7 +19,16 @@ export function openStore(serverId: string, home = process.env.PASEO_HOME || joi
     CREATE TABLE IF NOT EXISTS sessions(revision TEXT PRIMARY KEY, agent TEXT);
   `);
   db.prepare("DELETE FROM progress WHERE at < ?").run(Date.now() - 30 * 86400000);
+  db.prepare("DELETE FROM summaries WHERE at < ?").run(Date.now() - 30 * 86400000);
   return {
+    summary(id: string, version: string) {
+      return db.prepare("SELECT body FROM summaries WHERE agent=? AND version=?").get(id, version)?.body as
+        | string
+        | undefined;
+    },
+    saveSummary(id: string, version: string, body: string) {
+      db.prepare("INSERT OR REPLACE INTO summaries VALUES(?,?,?,?)").run(id, version, body, Date.now());
+    },
     cwd,
     serverId,
     close: () => db.close(),
