@@ -4,17 +4,14 @@ A personal set of rules and skills for working with Claude Code, Codex, Antigrav
 
 ## Install
 
-Choose one download. Both include plugins for all four agents.
-
-- [Without Paseo](https://github.com/Josdelsan/pair-engineering/releases/latest/download/pair-engineering-no-paseo.zip) for standalone agents.
-- [With Paseo](https://github.com/Josdelsan/pair-engineering/releases/latest/download/pair-engineering.zip) when the agents can reach the Paseo daemon.
+[Download pair-engineering.zip](https://github.com/Josdelsan/pair-engineering/releases/latest/download/pair-engineering.zip).
+One bundle includes all four agent plugins. Each uses the tools available in the current session.
 
 Extract into a new directory and keep it. Run the following in Bash on macOS or Linux from your downloads directory.
-For Paseo, replace the filename with `pair-engineering.zip`.
 
 ```bash
 out="$HOME/pair-engineering-plugins"
-unzip pair-engineering-no-paseo.zip -d "$out"
+unzip pair-engineering.zip -d "$out"
 ```
 
 In the same shell, run only the commands for your agent.

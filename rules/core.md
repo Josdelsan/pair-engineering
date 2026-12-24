@@ -31,3 +31,16 @@
 - Bound work and retries. Before delegating authorized work, read `skills/extra-opinion/delegation.md` and inspect any results before relying on them.
 - Distinguish self-review from independent review. Report outcomes, evidence, uncertainty, blockers and unfinished criteria.
 - Partial verification leaves acceptance open. Seek agreement before moving a stalled session to a fresh one.
+
+# Session tools
+
+- Use the tools and instructions supplied by the current session. Installed applications alone do not identify the active host.
+  Keep workspace, delegation and browser operations in the same environment. If the target is ambiguous, resolve it read-only or ask.
+- Stay in the current workspace unless isolation or another authorized target requires otherwise. Before crossing repositories,
+  confirm each directory and its workspace ID when available. Names alone are insufficient. Use host workspace tools
+  for isolation when available. Never create a workspace to resolve ambiguity. New projects and unrelated repositories require authorization.
+- Use temporary storage or worktree scratch and available ports. Stop only processes you started.
+- On session rotation, the predecessor stops editing permanently at handoff. Confirm it is idle before the successor writes.
+- For authorized delegation, use the session’s native tools and follow the host’s guidance on provider and workspace selection.
+- For web UI checks, use the current session's integrated browser tools and its shared profile when provided. Never launch a separate browser.
+  If unavailable, report the browser check as unverified. A missing browser connection does not imply an application failure.

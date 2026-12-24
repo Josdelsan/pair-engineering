@@ -9,18 +9,18 @@ for name in autonomous-execution coding delivery elicitation extra-opinion imple
   [ -s "$ROOT/skills/$name/SKILL.md" ] || { echo "Missing skill: $name" >&2; exit 1; }
 done
 if PLUGIN_VERSION=invalid bash "$ROOT/plugins/build.sh" invalid 2>/dev/null; then exit 1; fi
-for mode in default standalone; do
+if bash "$ROOT/plugins/build.sh" --unknown invalid 2>/dev/null; then exit 1; fi
+for mode in default versioned; do
   out="$(pwd -P)/plugins $mode"
   rules=("$ROOT/rules/core.md")
   if [ "$mode" = default ]; then
     version=0.1.0
-    rules+=("$ROOT/rules/paseo.md")
     bash "$ROOT/plugins/build.sh" "$out"
   else
     version=1.12.3
-    PLUGIN_VERSION="$version" bash "$ROOT/plugins/build.sh" --no-paseo "$out"
-    [ ! -e "$out/antigravity/rules/paseo.md" ]
+    PLUGIN_VERSION="$version" bash "$ROOT/plugins/build.sh" "$out"
   fi
+  [ "$(find "$out/antigravity/rules" -type f | wc -l)" -eq 1 ]
   for agent in claude codex opencode antigravity; do
     diff -r "$ROOT/skills" "$out/$agent/skills"
   done

@@ -27,7 +27,7 @@ Even a one-line fix reaches acceptance. Batch across edits, tasks and commits.
   and indirectly affected modules, callers, importers and their suites. If selection is
   unavailable, trace dependencies and disclose uncertainty. Run the affected set and
   applicable formatting, lint, type and build checks.
-- For web UI changes, open the running app in the browser specified by the host.
+- For web UI changes, open the running app with the integrated browser tools supplied by the current session.
   Sign in when needed, exercise the affected flow and report observed states or measurements.
   Builds, unit tests and HTTP requests alone cannot establish what the user sees or can do.
 - Exercise other claims at their actual boundary. Check authorization with a real request

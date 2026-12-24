@@ -18,7 +18,7 @@ export OPENCODE_TEST_HOME="$HOME" OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISA
 unset OPENCODE_CONFIG OPENCODE_CONFIG_DIR OPENCODE_CONFIG_CONTENT
 mkdir -p "$CODEX_HOME" "$XDG_CONFIG_HOME/opencode"
 cd "$BASE"
-bash "$ROOT/plugins/build.sh" --no-paseo "$BASE/plugins"
+bash "$ROOT/plugins/build.sh" "$BASE/plugins"
 codex plugin marketplace add "$BASE/plugins"
 codex plugin add pair-engineering@pair-engineering
 printf '{"plugins":["%s/plugins/opencode"]}\n' "$BASE" > "$XDG_CONFIG_HOME/opencode/opencode.json"

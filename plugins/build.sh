@@ -5,8 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 die() { printf 'pair-engineering: %s\n' "$*" >&2; exit 1; }
 
 rules=("$ROOT/rules/core.md")
-if [ "${1:-}" = --no-paseo ]; then shift; else rules+=("$ROOT/rules/paseo.md"); fi
-[ "$#" -eq 1 ] && [ -n "$1" ] && [[ "$1" != -* ]] || die 'Usage: bash plugins/build.sh [--no-paseo] NEW_DIRECTORY'
+[ "$#" -eq 1 ] && [ -n "$1" ] && [[ "$1" != -* ]] || die 'Usage: bash plugins/build.sh NEW_DIRECTORY'
 version="${PLUGIN_VERSION-0.1.0}"
 [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || die 'Expected PLUGIN_VERSION in X.Y.Z format'
 out="$1"

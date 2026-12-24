@@ -49,20 +49,16 @@ jobs:
             conventional-changelog-conventionalcommits@10.4.1 semver@7.8.6
           node .github/release.mjs
 
-      - name: Package both variants
+      - name: Package plugins
         if: steps.release.outputs.version
         env:
           PLUGIN_VERSION: ${{ steps.release.outputs.version }}
         run: |
-          for name in pair-engineering pair-engineering-no-paseo; do
-            args=()
-            if [[ "$name" == *-no-paseo ]]; then args+=(--no-paseo); fi
-            out="$RUNNER_TEMP/$name"
-            bash plugins/build.sh "${args[@]}" "$out"
-            (cd "$out" && zip -qr "$out.zip" .)
-            unzip -q "$out.zip" -d "$out-check"
-            diff -r "$out" "$out-check"
-          done
+          out="$RUNNER_TEMP/pair-engineering"
+          bash plugins/build.sh "$out"
+          (cd "$out" && zip -qr "$out.zip" .)
+          unzip -q "$out.zip" -d "$out-check"
+          diff -r "$out" "$out-check"
 
       - name: Publish GitHub release
         if: steps.release.outputs.version
@@ -71,4 +67,4 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           gh release create "v$VERSION" --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/notes.md" \
-            "$RUNNER_TEMP/pair-engineering.zip" "$RUNNER_TEMP/pair-engineering-no-paseo.zip"
+            "$RUNNER_TEMP/pair-engineering.zip"
