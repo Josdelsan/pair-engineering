@@ -41,6 +41,7 @@
   for isolation when available. Never create a workspace to resolve ambiguity. New projects and unrelated repositories require authorization.
 - Use temporary storage or worktree scratch and available ports. Stop only processes you started.
 - On session rotation, the predecessor stops editing permanently at handoff. Confirm it is idle before the successor writes.
-- For authorized delegation, use the session’s native tools and follow the host’s guidance on provider and workspace selection.
+- For authorized delegation, prefer the active host's agent management tools. Use provider-internal subagents only
+  when the host directs you to or offers no delegation tools. Follow its guidance on provider and workspace selection.
 - For web UI checks, use the current session's integrated browser tools and its shared profile when provided. Never launch a separate browser.
   If unavailable, report the browser check as unverified. A missing browser connection does not imply an application failure.
